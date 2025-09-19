@@ -1,0 +1,44 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "name": "Eletrônicos",
+      "slug": "eletronicos",
+      "description": "Produtos eletrônicos e tecnologia",
+      "image": "assets/images/categories/eletronicos.png",
+      "isActive": true
+    },
+    {
+      "id": 2,
+      "name": "Roupas",
+      "slug": "roupas",
+      "description": "Vestuário masculino e feminino",
+      "image": "assets/images/categories/roupas.png",
+      "isActive": true
+    },
+    {
+      "id": 3,
+      "name": "Casa e Jardim",
+      "slug": "casa-jardim",
+      "description": "Produtos para casa e jardim",
+      "image": "assets/images/categories/casa-jardim.png",
+      "isActive": true
+    },
+    {
+      "id": 4,
+      "name": "Esportes",
+      "slug": "esportes",
+      "description": "Artigos esportivos e fitness",
+      "image": "assets/images/categories/esportes.png",
+      "isActive": true
+    },
+    {
+      "id": 5,
+      "name": "Livros",
+      "slug": "livros",
+      "description": "Livros e materiais educativos",
+      "image": "assets/images/categories/livros.png",
+      "isActive": true
+    }
+  ]
+}

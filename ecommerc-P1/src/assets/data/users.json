@@ -1,0 +1,29 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "email": "admin@ecommerce.com",
+      "password": "123456",
+      "name": "Administrador",
+      "phone": "(11) 99999-9999",
+      "address": "Rua Admin, 123",
+      "isActive": true,
+      "role": "admin",
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "email": "user@teste.com",
+      "password": "123456",
+      "name": "João Silva",
+      "phone": "(11) 88888-8888",
+      "address": "Rua Teste, 456",
+      "isActive": true,
+      "role": "user",
+      "createdAt": "2024-01-02T00:00:00.000Z",
+      "updatedAt": "2024-01-02T00:00:00.000Z"
+    }
+  ],
+  "nextId": 3
+}

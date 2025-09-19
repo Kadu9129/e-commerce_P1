@@ -1,0 +1,258 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "Smartphone Samsung Galaxy",
+      "slug": "smartphone-samsung-galaxy",
+      "description": "Smartphone Samsung Galaxy com 128GB de armazenamento, câmera tripla e tela de 6.5 polegadas",
+      "shortDescription": "Smartphone Samsung com 128GB",
+      "price": 1299.99,
+      "originalPrice": 1599.99,
+      "categoryId": 1,
+      "category": "Eletrônicos",
+      "brand": "Samsung",
+      "stock": 25,
+      "images": [
+        "assets/images/products/smartphone-samsung-1.png",
+        "assets/images/products/smartphone-samsung-2.png"
+      ],
+      "mainImage": "assets/images/products/smartphone-samsung-1.png",
+      "isActive": true,
+      "isFeatured": true,
+      "isOnSale": true,
+      "rating": 4.5,
+      "reviewCount": 124,
+      "tags": ["smartphone", "samsung", "android"],
+      "specifications": {
+        "tela": "6.5 polegadas",
+        "memoria": "128GB",
+        "camera": "Tripla 48MP",
+        "bateria": "4000mAh"
+      },
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "updatedAt": "2024-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "name": "Notebook Dell Inspiron",
+      "slug": "notebook-dell-inspiron",
+      "description": "Notebook Dell Inspiron com processador Intel i5, 8GB RAM, 256GB SSD e tela de 15.6 polegadas",
+      "shortDescription": "Notebook Dell i5 8GB RAM",
+      "price": 2499.99,
+      "originalPrice": 2799.99,
+      "categoryId": 1,
+      "category": "Eletrônicos",
+      "brand": "Dell",
+      "stock": 15,
+      "images": [
+        "assets/images/products/notebook-dell-1.png",
+        "assets/images/products/notebook-dell-2.png"
+      ],
+      "mainImage": "assets/images/products/notebook-dell-1.png",
+      "isActive": true,
+      "isFeatured": true,
+      "isOnSale": true,
+      "rating": 4.3,
+      "reviewCount": 89,
+      "tags": ["notebook", "dell", "intel"],
+      "specifications": {
+        "processador": "Intel i5",
+        "memoria": "8GB RAM",
+        "armazenamento": "256GB SSD",
+        "tela": "15.6 polegadas"
+      },
+      "createdAt": "2024-01-02T00:00:00.000Z",
+      "updatedAt": "2024-01-02T00:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "name": "Camiseta Polo Masculina",
+      "slug": "camiseta-polo-masculina",
+      "description": "Camiseta polo masculina 100% algodão, disponível em várias cores e tamanhos",
+      "shortDescription": "Camiseta polo 100% algodão",
+      "price": 79.99,
+      "originalPrice": 99.99,
+      "categoryId": 2,
+      "category": "Roupas",
+      "brand": "Fashion",
+      "stock": 50,
+      "images": [
+        "assets/images/products/camiseta-polo-1.png",
+        "assets/images/products/camiseta-polo-2.png"
+      ],
+      "mainImage": "assets/images/products/camiseta-polo-1.png",
+      "isActive": true,
+      "isFeatured": false,
+      "isOnSale": true,
+      "rating": 4.7,
+      "reviewCount": 67,
+      "tags": ["camiseta", "polo", "masculina", "algodao"],
+      "specifications": {
+        "material": "100% Algodão",
+        "cores": "Azul, Branco, Preto",
+        "tamanhos": "P, M, G, GG"
+      },
+      "createdAt": "2024-01-03T00:00:00.000Z",
+      "updatedAt": "2024-01-03T00:00:00.000Z"
+    },
+    {
+      "id": 4,
+      "name": "Jeans Feminino Skinny",
+      "slug": "jeans-feminino-skinny",
+      "description": "Calça jeans feminina modelo skinny, com elastano para maior conforto e modelagem perfeita",
+      "shortDescription": "Jeans feminino skinny com elastano",
+      "price": 129.99,
+      "originalPrice": 159.99,
+      "categoryId": 2,
+      "category": "Roupas",
+      "brand": "Denim",
+      "stock": 35,
+      "images": [
+        "assets/images/products/jeans-feminino-1.png",
+        "assets/images/products/jeans-feminino-2.png"
+      ],
+      "mainImage": "assets/images/products/jeans-feminino-1.png",
+      "isActive": true,
+      "isFeatured": true,
+      "isOnSale": true,
+      "rating": 4.6,
+      "reviewCount": 92,
+      "tags": ["jeans", "feminino", "skinny", "elastano"],
+      "specifications": {
+        "material": "98% Algodão, 2% Elastano",
+        "modelo": "Skinny",
+        "tamanhos": "36, 38, 40, 42, 44"
+      },
+      "createdAt": "2024-01-04T00:00:00.000Z",
+      "updatedAt": "2024-01-04T00:00:00.000Z"
+    },
+    {
+      "id": 5,
+      "name": "Sofá 3 Lugares",
+      "slug": "sofa-3-lugares",
+      "description": "Sofá confortável para 3 lugares, revestimento em tecido suede, estrutura de madeira maciça",
+      "shortDescription": "Sofá 3 lugares em suede",
+      "price": 899.99,
+      "originalPrice": 1199.99,
+      "categoryId": 3,
+      "category": "Casa e Jardim",
+      "brand": "Comfort",
+      "stock": 8,
+      "images": [
+        "assets/images/products/sofa-3-lugares-1.png",
+        "assets/images/products/sofa-3-lugares-2.png"
+      ],
+      "mainImage": "assets/images/products/sofa-3-lugares-1.png",
+      "isActive": true,
+      "isFeatured": true,
+      "isOnSale": true,
+      "rating": 4.4,
+      "reviewCount": 34,
+      "tags": ["sofa", "3-lugares", "suede", "conforto"],
+      "specifications": {
+        "material": "Tecido Suede",
+        "estrutura": "Madeira Maciça",
+        "dimensoes": "190x85x80cm",
+        "peso": "45kg"
+      },
+      "createdAt": "2024-01-05T00:00:00.000Z",
+      "updatedAt": "2024-01-05T00:00:00.000Z"
+    },
+    {
+      "id": 6,
+      "name": "Tênis de Corrida Nike",
+      "slug": "tenis-corrida-nike",
+      "description": "Tênis de corrida Nike com tecnologia Air, ideal para exercícios e caminhadas",
+      "shortDescription": "Tênis Nike com tecnologia Air",
+      "price": 299.99,
+      "originalPrice": 399.99,
+      "categoryId": 4,
+      "category": "Esportes",
+      "brand": "Nike",
+      "stock": 42,
+      "images": [
+        "assets/images/products/tenis-nike-1.png",
+        "assets/images/products/tenis-nike-2.png"
+      ],
+      "mainImage": "assets/images/products/tenis-nike-1.png",
+      "isActive": true,
+      "isFeatured": true,
+      "isOnSale": true,
+      "rating": 4.8,
+      "reviewCount": 156,
+      "tags": ["tenis", "corrida", "nike", "air"],
+      "specifications": {
+        "tecnologia": "Nike Air",
+        "material": "Mesh e Sintético",
+        "solado": "Borracha",
+        "tamanhos": "36 ao 44"
+      },
+      "createdAt": "2024-01-06T00:00:00.000Z",
+      "updatedAt": "2024-01-06T00:00:00.000Z"
+    },
+    {
+      "id": 7,
+      "name": "Livro: Clean Code",
+      "slug": "livro-clean-code",
+      "description": "Livro Clean Code: A Handbook of Agile Software Craftsmanship por Robert C. Martin",
+      "shortDescription": "Clean Code - Robert C. Martin",
+      "price": 89.99,
+      "originalPrice": 109.99,
+      "categoryId": 5,
+      "category": "Livros",
+      "brand": "Prentice Hall",
+      "stock": 20,
+      "images": [
+        "assets/images/products/livro-clean-code-1.png"
+      ],
+      "mainImage": "assets/images/products/livro-clean-code-1.png",
+      "isActive": true,
+      "isFeatured": false,
+      "isOnSale": true,
+      "rating": 4.9,
+      "reviewCount": 203,
+      "tags": ["livro", "programacao", "clean-code", "software"],
+      "specifications": {
+        "autor": "Robert C. Martin",
+        "editora": "Prentice Hall",
+        "paginas": "464",
+        "idioma": "Português"
+      },
+      "createdAt": "2024-01-07T00:00:00.000Z",
+      "updatedAt": "2024-01-07T00:00:00.000Z"
+    },
+    {
+      "id": 8,
+      "name": "Mouse Gamer RGB",
+      "slug": "mouse-gamer-rgb",
+      "description": "Mouse gamer com iluminação RGB, 6 botões programáveis e sensor óptico de alta precisão",
+      "shortDescription": "Mouse gamer RGB 6 botões",
+      "price": 159.99,
+      "originalPrice": 199.99,
+      "categoryId": 1,
+      "category": "Eletrônicos",
+      "brand": "GameTech",
+      "stock": 30,
+      "images": [
+        "assets/images/products/mouse-gamer-1.png",
+        "assets/images/products/mouse-gamer-2.png"
+      ],
+      "mainImage": "assets/images/products/mouse-gamer-1.png",
+      "isActive": true,
+      "isFeatured": false,
+      "isOnSale": true,
+      "rating": 4.2,
+      "reviewCount": 78,
+      "tags": ["mouse", "gamer", "rgb", "gaming"],
+      "specifications": {
+        "sensor": "Óptico",
+        "dpi": "3200 DPI",
+        "botoes": "6 botões",
+        "iluminacao": "RGB"
+      },
+      "createdAt": "2024-01-08T00:00:00.000Z",
+      "updatedAt": "2024-01-08T00:00:00.000Z"
+    }
+  ],
+  "nextId": 9
+}

@@ -1,0 +1,30 @@
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-categories',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <div class="categories-container">
+      <div class="container">
+        <h1>Categorias</h1>
+        <p>Em desenvolvimento...</p>
+      </div>
+    </div>
+  `,
+  styles: [`
+    .categories-container {
+      padding: 40px 0;
+      min-height: calc(100vh - 70px);
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+  `]
+})
+export class CategoriesComponent {
+}
