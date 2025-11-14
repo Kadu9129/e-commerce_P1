@@ -2,9 +2,8 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { ProductService } from '@core/services/product.service';
-import { CartService } from '@core/services/cart.service';
-import { Product, Category } from '@models/product.model';
+import { ServicoProduto, ServicoCarrinho } from '@core/services';
+import { Produto, Categoria } from '@models/product.model';
 
 @Component({
   selector: 'app-product-list',
@@ -140,12 +139,12 @@ import { Product, Category } from '@models/product.model';
   styleUrls: ['./product-list.component.css']
 })
 export class ProductListComponent implements OnInit {
-  private productService = inject(ProductService);
-  private cartService = inject(CartService);
+  private servicoProduto = inject(ServicoProduto);
+  private servicoCarrinho = inject(ServicoCarrinho);
   private route = inject(ActivatedRoute);
 
-  products: Product[] = [];
-  categories: Category[] = [];
+  products: Produto[] = [];
+  categories: Categoria[] = [];
   isLoading = false;
   
   // Filtros
@@ -174,7 +173,7 @@ export class ProductListComponent implements OnInit {
   }
 
   loadCategories() {
-    this.productService.getCategories().subscribe({
+    this.servicoProduto.obterCategorias().subscribe({
       next: (response) => {
         if (response.success) {
           this.categories = response.data || [];
@@ -198,7 +197,7 @@ export class ProductListComponent implements OnInit {
       pageSize: this.pageSize
     };
 
-    this.productService.getProducts(filters).subscribe({
+    this.servicoProduto.obterProdutos(filters).subscribe({
       next: (response) => {
         if (response.success) {
           this.products = response.data?.results || [];
@@ -239,8 +238,8 @@ export class ProductListComponent implements OnInit {
     }
   }
 
-  addToCart(product: Product) {
-    this.cartService.addToCart(product, 1).subscribe({
+  addToCart(product: Produto) {
+    this.servicoCarrinho.adicionarAoCarrinho(product.id, 1).subscribe({
       next: (response) => {
         if (response.success) {
           // Feedback visual de sucesso

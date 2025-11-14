@@ -2,10 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
-import { AuthService } from '@core/services/auth.service';
-import { CartService } from '@core/services/cart.service';
-import { User } from '@models/user.model';
-import { CartItem } from '@models/product.model';
+import { ServicoAutenticacao, ServicoCarrinho } from '@core/services';
+import { Usuario } from '@models/user.model';
+import { ItemCarrinho } from '@models/product.model';
 
 @Component({
   selector: 'app-header',
@@ -49,12 +48,15 @@ import { CartItem } from '@models/product.model';
 
             <div class="user-menu" *ngIf="currentUser; else authLinks">
               <div class="user-info" (click)="toggleUserMenu()">
-                <span>Olá, {{ currentUser.name }}</span>
+                <span>Olá, {{ currentUser.nome }}</span>
                 <i class="icon-arrow">▼</i>
               </div>
               <div class="dropdown-menu" [class.active]="isUserMenuOpen">
                 <a routerLink="/profile">Meu Perfil</a>
                 <a routerLink="/orders">Meus Pedidos</a>
+                <a routerLink="/admin" *ngIf="currentUser.papel === 'admin'" class="admin-link">
+                  👑 Painel Admin
+                </a>
                 <a href="#" (click)="logout($event)">Sair</a>
               </div>
             </div>
@@ -77,27 +79,27 @@ import { CartItem } from '@models/product.model';
   styleUrls: ['./header.component.css']
 })
 export class HeaderComponent implements OnInit {
-  currentUser: User | null = null;
+  currentUser: Usuario | null = null;
   cartItemCount = 0;
   searchQuery = '';
   isMenuOpen = false;
   isUserMenuOpen = false;
 
   constructor(
-    private authService: AuthService,
-    private cartService: CartService,
+    private servicoAutenticacao: ServicoAutenticacao,
+    private servicoCarrinho: ServicoCarrinho,
     private router: Router
   ) {}
 
   ngOnInit() {
     // Observar usuário logado
-    this.authService.currentUser$.subscribe((user: User | null) => {
-      this.currentUser = user;
+    this.servicoAutenticacao.usuarioAtual$.subscribe((usuario: Usuario | null) => {
+      this.currentUser = usuario;
     });
 
     // Observar itens do carrinho
-    this.cartService.cartItems$.subscribe((items: CartItem[]) => {
-      this.cartItemCount = items.reduce((total: number, item: CartItem) => total + item.quantity, 0);
+    this.servicoCarrinho.itensCarrinho$.subscribe((itens: ItemCarrinho[]) => {
+      this.cartItemCount = itens.reduce((total: number, item: ItemCarrinho) => total + item.quantidade, 0);
     });
   }
 
@@ -119,7 +121,7 @@ export class HeaderComponent implements OnInit {
 
   logout(event: Event) {
     event.preventDefault();
-    this.authService.logout();
+    this.servicoAutenticacao.logout();
     this.isUserMenuOpen = false;
     this.router.navigate(['/']);
   }

@@ -2,24 +2,24 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, of, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
-import { User, UserRegister } from '../../models/user.model';
-import { Product, Category } from '../../models/product.model';
+import { Usuario, RegistroUsuario } from '../../models/usuario.model';
+import { Produto, Categoria } from '../../models/produto.model';
 
-interface UsersData {
-  users: User[];
+interface DadosUsuarios {
+  users: Usuario[];
   nextId: number;
 }
 
-interface ProductsData {
-  products: Product[];
+interface DadosProdutos {
+  products: Produto[];
   nextId: number;
 }
 
-interface CategoriesData {
-  categories: Category[];
+interface DadosCategorias {
+  categories: Categoria[];
 }
 
-interface OrdersData {
+interface DadosPedidos {
   carts: any[];
   orders: any[];
   nextCartId: number;
@@ -33,10 +33,10 @@ export class LocalDataService {
   private baseUrl = 'assets/data';
   
   // Cache em memória para os dados
-  private usersCache$ = new BehaviorSubject<UsersData | null>(null);
-  private productsCache$ = new BehaviorSubject<ProductsData | null>(null);
-  private categoriesCache$ = new BehaviorSubject<CategoriesData | null>(null);
-  private ordersCache$ = new BehaviorSubject<OrdersData | null>(null);
+  private usersCache$ = new BehaviorSubject<DadosUsuarios | null>(null);
+  private productsCache$ = new BehaviorSubject<DadosProdutos | null>(null);
+  private categoriesCache$ = new BehaviorSubject<DadosCategorias | null>(null);
+  private ordersCache$ = new BehaviorSubject<DadosPedidos | null>(null);
 
   constructor(private http: HttpClient) {
     this.loadInitialData();
@@ -54,58 +54,58 @@ export class LocalDataService {
   // USUÁRIOS
   // ===================
   
-  loadUsers(): Observable<UsersData> {
+  loadUsers(): Observable<DadosUsuarios> {
     if (this.usersCache$.value) {
       return of(this.usersCache$.value);
     }
 
-    return this.http.get<UsersData>(`${this.baseUrl}/users.json`).pipe(
+    return this.http.get<DadosUsuarios>(`${this.baseUrl}/users.json`).pipe(
       map(data => {
         this.usersCache$.next(data);
         return data;
       }),
       catchError(error => {
         console.error('Erro ao carregar usuários:', error);
-        const emptyData: UsersData = { users: [], nextId: 1 };
+        const emptyData: DadosUsuarios = { users: [], nextId: 1 };
         this.usersCache$.next(emptyData);
         return of(emptyData);
       })
     );
   }
 
-  getUsers(): Observable<User[]> {
+  getUsers(): Observable<Usuario[]> {
     return this.loadUsers().pipe(map(data => data.users));
   }
 
-  getUserById(id: number): Observable<User | null> {
+  getUserById(id: number): Observable<Usuario | null> {
     return this.getUsers().pipe(
       map(users => users.find(user => user.id === id) || null)
     );
   }
 
-  getUserByEmail(email: string): Observable<User | null> {
+  getUserByEmail(email: string): Observable<Usuario | null> {
     return this.getUsers().pipe(
       map(users => users.find(user => user.email === email) || null)
     );
   }
 
-  createUser(userData: UserRegister): Observable<User> {
+  createUser(userData: RegistroUsuario): Observable<Usuario> {
     return this.loadUsers().pipe(
       map(data => {
-        const newUser: User = {
+        const newUser: Usuario = {
           id: data.nextId,
           email: userData.email,
-          password: userData.password, // Em produção, hash a senha
-          name: userData.name,
-          phone: userData.phone || '',
-          address: userData.address || '',
-          isActive: true,
-          role: 'user',
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
+          senha: userData.senha, // Em produção, hash a senha
+          nome: userData.nome,
+          telefone: userData.telefone || '',
+          endereco: userData.endereco || '',
+          ativo: true,
+          papel: 'user',
+          criadoEm: new Date().toISOString(),
+          atualizadoEm: new Date().toISOString()
         };
 
-        const updatedData: UsersData = {
+        const updatedData: DadosUsuarios = {
           users: [...data.users, newUser],
           nextId: data.nextId + 1
         };
@@ -118,7 +118,7 @@ export class LocalDataService {
     );
   }
 
-  updateUser(id: number, updates: Partial<User>): Observable<User> {
+  updateUser(id: number, updates: Partial<Usuario>): Observable<Usuario> {
     return this.loadUsers().pipe(
       map(data => {
         const userIndex = data.users.findIndex(user => user.id === id);
@@ -129,13 +129,13 @@ export class LocalDataService {
         const updatedUser = {
           ...data.users[userIndex],
           ...updates,
-          updatedAt: new Date().toISOString()
+          atualizadoEm: new Date().toISOString()
         };
 
         const updatedUsers = [...data.users];
         updatedUsers[userIndex] = updatedUser;
 
-        const updatedData: UsersData = {
+        const updatedData: DadosUsuarios = {
           ...data,
           users: updatedUsers
         };
@@ -152,49 +152,49 @@ export class LocalDataService {
   // PRODUTOS
   // ===================
   
-  loadProducts(): Observable<ProductsData> {
+  loadProducts(): Observable<DadosProdutos> {
     if (this.productsCache$.value) {
       return of(this.productsCache$.value);
     }
 
-    return this.http.get<ProductsData>(`${this.baseUrl}/products.json`).pipe(
+    return this.http.get<DadosProdutos>(`${this.baseUrl}/products.json`).pipe(
       map(data => {
         this.productsCache$.next(data);
         return data;
       }),
       catchError(error => {
         console.error('Erro ao carregar produtos:', error);
-        const emptyData: ProductsData = { products: [], nextId: 1 };
+        const emptyData: DadosProdutos = { products: [], nextId: 1 };
         this.productsCache$.next(emptyData);
         return of(emptyData);
       })
     );
   }
 
-  getProducts(filters?: any): Observable<Product[]> {
+  getProducts(filters?: any): Observable<Produto[]> {
     return this.loadProducts().pipe(
       map(data => {
-        let products = data.products.filter(p => p.isActive);
+        let products = data.products.filter(p => p.ativo);
 
         if (filters) {
           if (filters.category) {
-            products = products.filter(p => p.categoryId === filters.category);
+            products = products.filter(p => p.categoriaId === filters.category);
           }
           if (filters.search) {
             const search = filters.search.toLowerCase();
             products = products.filter(p => 
-              p.name.toLowerCase().includes(search) || 
-              p.description.toLowerCase().includes(search)
+              p.nome.toLowerCase().includes(search) || 
+              p.descricao.toLowerCase().includes(search)
             );
           }
           if (filters.minPrice) {
-            products = products.filter(p => p.price >= filters.minPrice);
+            products = products.filter(p => p.preco >= filters.minPrice);
           }
           if (filters.maxPrice) {
-            products = products.filter(p => p.price <= filters.maxPrice);
+            products = products.filter(p => p.preco <= filters.maxPrice);
           }
           if (filters.featured !== undefined) {
-            products = products.filter(p => p.isFeatured === filters.featured);
+            products = products.filter(p => p.destaque === filters.featured);
           }
         }
 
@@ -203,25 +203,25 @@ export class LocalDataService {
     );
   }
 
-  getProductById(id: number): Observable<Product | null> {
+  getProductById(id: number): Observable<Produto | null> {
     return this.loadProducts().pipe(
       map(data => data.products.find(product => product.id === id) || null)
     );
   }
 
-  getProductBySlug(slug: string): Observable<Product | null> {
+  getProductBySlug(slug: string): Observable<Produto | null> {
     return this.loadProducts().pipe(
       map(data => data.products.find(product => product.slug === slug) || null)
     );
   }
 
-  getFeaturedProducts(limit?: number): Observable<Product[]> {
+  getFeaturedProducts(limit?: number): Observable<Produto[]> {
     return this.getProducts({ featured: true }).pipe(
       map(products => limit ? products.slice(0, limit) : products)
     );
   }
 
-  getProductsByCategory(categoryId: number): Observable<Product[]> {
+  getProductsByCategory(categoryId: number): Observable<Produto[]> {
     return this.getProducts({ category: categoryId });
   }
 
@@ -229,32 +229,32 @@ export class LocalDataService {
   // CATEGORIAS
   // ===================
   
-  loadCategories(): Observable<CategoriesData> {
+  loadCategories(): Observable<DadosCategorias> {
     if (this.categoriesCache$.value) {
       return of(this.categoriesCache$.value);
     }
 
-    return this.http.get<CategoriesData>(`${this.baseUrl}/categories.json`).pipe(
+    return this.http.get<DadosCategorias>(`${this.baseUrl}/categories.json`).pipe(
       map(data => {
         this.categoriesCache$.next(data);
         return data;
       }),
       catchError(error => {
         console.error('Erro ao carregar categorias:', error);
-        const emptyData: CategoriesData = { categories: [] };
+        const emptyData: DadosCategorias = { categories: [] };
         this.categoriesCache$.next(emptyData);
         return of(emptyData);
       })
     );
   }
 
-  getCategories(): Observable<Category[]> {
+  getCategories(): Observable<Categoria[]> {
     return this.loadCategories().pipe(
-      map(data => data.categories.filter(c => c.isActive))
+      map(data => data.categories.filter(c => c.ativo))
     );
   }
 
-  getCategoryById(id: number): Observable<Category | null> {
+  getCategoryById(id: number): Observable<Categoria | null> {
     return this.loadCategories().pipe(
       map(data => data.categories.find(category => category.id === id) || null)
     );
@@ -264,19 +264,19 @@ export class LocalDataService {
   // PEDIDOS E CARRINHO
   // ===================
   
-  loadOrders(): Observable<OrdersData> {
+  loadOrders(): Observable<DadosPedidos> {
     if (this.ordersCache$.value) {
       return of(this.ordersCache$.value);
     }
 
-    return this.http.get<OrdersData>(`${this.baseUrl}/orders.json`).pipe(
+    return this.http.get<DadosPedidos>(`${this.baseUrl}/orders.json`).pipe(
       map(data => {
         this.ordersCache$.next(data);
         return data;
       }),
       catchError(error => {
         console.error('Erro ao carregar pedidos:', error);
-        const emptyData: OrdersData = { 
+        const emptyData: DadosPedidos = { 
           carts: [], 
           orders: [], 
           nextCartId: 1, 

@@ -2,8 +2,8 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { AuthService } from '@core/services/auth.service';
-import { UserRegister, AuthResponse } from '@models/user.model';
+import { ServicoAutenticacao } from '@core/services';
+import { RegistroUsuario, RespostaAutenticacao } from '@models/user.model';
 import { ApiResponse } from '@models/api.model';
 
 @Component({
@@ -17,14 +17,14 @@ import { ApiResponse } from '@models/api.model';
         
         <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
           <div class="form-group">
-            <label for="name">Nome Completo:</label>
+            <label for="nome">Nome Completo:</label>
             <input 
               type="text" 
-              id="name" 
-              formControlName="name"
-              [class.error]="registerForm.get('name')?.invalid && registerForm.get('name')?.touched"
+              id="nome" 
+              formControlName="nome"
+              [class.error]="registerForm.get('nome')?.invalid && registerForm.get('nome')?.touched"
             >
-            <div class="error-message" *ngIf="registerForm.get('name')?.invalid && registerForm.get('name')?.touched">
+            <div class="error-message" *ngIf="registerForm.get('nome')?.invalid && registerForm.get('nome')?.touched">
               Nome é obrigatório
             </div>
           </div>
@@ -44,14 +44,14 @@ import { ApiResponse } from '@models/api.model';
           </div>
 
           <div class="form-group">
-            <label for="password">Senha:</label>
+            <label for="senha">Senha:</label>
             <input 
               type="password" 
-              id="password" 
-              formControlName="password"
-              [class.error]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched"
+              id="senha" 
+              formControlName="senha"
+              [class.error]="registerForm.get('senha')?.invalid && registerForm.get('senha')?.touched"
             >
-            <div class="error-message" *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
+            <div class="error-message" *ngIf="registerForm.get('senha')?.invalid && registerForm.get('senha')?.touched">
               Senha deve ter pelo menos 6 caracteres
             </div>
           </div>
@@ -84,13 +84,13 @@ export class RegisterComponent {
 
   constructor(
     private fb: FormBuilder,
-    private authService: AuthService,
+    private servicoAutenticacao: ServicoAutenticacao,
     private router: Router
   ) {
     this.registerForm = this.fb.group({
-      name: ['', [Validators.required]],
+      nome: ['', [Validators.required]],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]]
+      senha: ['', [Validators.required, Validators.minLength(6)]]
     });
   }
 
@@ -99,9 +99,9 @@ export class RegisterComponent {
       this.isLoading = true;
       this.errorMessage = '';
 
-      const userData: UserRegister = this.registerForm.value as UserRegister;
-      this.authService.register(userData).subscribe({
-        next: (response: ApiResponse<AuthResponse>) => {
+      const userData: RegistroUsuario = this.registerForm.value as RegistroUsuario;
+      this.servicoAutenticacao.registrar(userData).subscribe({
+        next: (response: ApiResponse<RespostaAutenticacao>) => {
           if (response.success) {
             this.router.navigate(['/']);
           } else {

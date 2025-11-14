@@ -1,8 +1,8 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { CartService } from '@core/services/cart.service';
-import { CartItem } from '@models/product.model';
+import { ServicoCarrinho } from '@core/services';
+import { ItemCarrinho } from '@models/product.model';
 
 @Component({
   selector: 'app-cart',
@@ -17,22 +17,22 @@ import { CartItem } from '@models/product.model';
           <div class="cart-items">
             <div class="cart-item" *ngFor="let item of cartItems">
               <div class="item-image">
-                <img [src]="item.product.mainImage" [alt]="item.product.name">
+                <img [src]="item.produto.imagemPrincipal" [alt]="item.produto.nome">
               </div>
               
               <div class="item-details">
-                <h3>{{ item.product.name }}</h3>
-                <p class="item-price">R$ {{ item.product.price | number:'1.2-2' }}</p>
+                <h3>{{ item.produto.nome }}</h3>
+                <p class="item-price">R$ {{ item.produto.preco | number:'1.2-2' }}</p>
               </div>
               
               <div class="item-quantity">
-                <button (click)="updateQuantity(item, item.quantity - 1)" [disabled]="item.quantity <= 1">-</button>
-                <span>{{ item.quantity }}</span>
-                <button (click)="updateQuantity(item, item.quantity + 1)">+</button>
+                <button (click)="updateQuantity(item, item.quantidade - 1)" [disabled]="item.quantidade <= 1">-</button>
+                <span>{{ item.quantidade }}</span>
+                <button (click)="updateQuantity(item, item.quantidade + 1)">+</button>
               </div>
               
               <div class="item-total">
-                <p>R$ {{ item.totalPrice | number:'1.2-2' }}</p>
+                <p>R$ {{ item.precoTotal | number:'1.2-2' }}</p>
               </div>
               
               <div class="item-actions">
@@ -76,27 +76,27 @@ import { CartItem } from '@models/product.model';
   styleUrls: ['./cart.component.css']
 })
 export class CartComponent implements OnInit {
-  private cartService = inject(CartService);
+  private servicoCarrinho = inject(ServicoCarrinho);
 
-  cartItems: CartItem[] = [];
+  cartItems: ItemCarrinho[] = [];
 
   ngOnInit() {
-    this.cartService.cartItems$.subscribe((items: CartItem[]) => {
+    this.servicoCarrinho.itensCarrinho$.subscribe((items: ItemCarrinho[]) => {
       this.cartItems = items;
     });
   }
 
-  updateQuantity(item: CartItem, newQuantity: number) {
+  updateQuantity(item: ItemCarrinho, newQuantity: number) {
     if (newQuantity > 0) {
-      this.cartService.updateQuantity(item.product.id, newQuantity).subscribe();
+      this.servicoCarrinho.atualizarItemCarrinho(item.produto.id, newQuantity).subscribe();
     }
   }
 
-  removeItem(item: CartItem) {
-    this.cartService.removeFromCart(item.product.id).subscribe();
+  removeItem(item: ItemCarrinho) {
+    this.servicoCarrinho.removerDoCarrinho(item.produto.id).subscribe();
   }
 
   getCartTotal(): number {
-    return this.cartItems.reduce((total, item) => total + item.totalPrice, 0);
+    return this.cartItems.reduce((total, item) => total + item.precoTotal, 0);
   }
 }

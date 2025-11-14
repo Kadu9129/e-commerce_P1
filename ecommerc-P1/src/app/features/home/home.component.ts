@@ -1,8 +1,8 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { ProductService } from '@core/services/product.service';
-import { Product, Category } from '@models/product.model';
+import { ServicoProduto } from '@core/services';
+import { Produto, Categoria } from '@models/product.model';
 
 @Component({
   selector: 'app-home',
@@ -31,10 +31,10 @@ import { Product, Category } from '@models/product.model';
               [queryParams]="{ category: category.id }"
             >
               <div class="category-image">
-                <img [src]="category.image || '/assets/images/default-category.jpg'" [alt]="category.name">
+                <img [src]="category.imagem || '/assets/images/default-category.jpg'" [alt]="category.nome">
               </div>
-              <h3>{{ category.name }}</h3>
-              <p>{{ category.description }}</p>
+              <h3>{{ category.nome }}</h3>
+              <p>{{ category.descricao }}</p>
             </div>
           </div>
         </div>
@@ -47,14 +47,14 @@ import { Product, Category } from '@models/product.model';
           <div class="products-grid" *ngIf="featuredProducts.length > 0">
             <div class="product-card" *ngFor="let product of featuredProducts">
               <div class="product-image">
-                <img [src]="product.mainImage" [alt]="product.name">
+                <img [src]="product.imagemPrincipal" [alt]="product.nome">
                 <div class="product-overlay">
                   <a [routerLink]="['/products', product.id]" class="view-product">Ver Produto</a>
                 </div>
               </div>
               <div class="product-info">
-                <h3>{{ product.name }}</h3>
-                <p class="product-price">R$ {{ product.price | number:'1.2-2' }}</p>
+                <h3>{{ product.nome }}</h3>
+                <p class="product-price">R$ {{ product.preco | number:'1.2-2' }}</p>
               </div>
             </div>
           </div>
@@ -100,10 +100,10 @@ import { Product, Category } from '@models/product.model';
   styleUrls: ['./home.component.css']
 })
 export class HomeComponent implements OnInit {
-  private productService = inject(ProductService);
+  private servicoProduto = inject(ServicoProduto);
 
-  categories: Category[] = [];
-  featuredProducts: Product[] = [];
+  categories: Categoria[] = [];
+  featuredProducts: Produto[] = [];
 
   ngOnInit() {
     this.loadCategories();
@@ -111,7 +111,7 @@ export class HomeComponent implements OnInit {
   }
 
   loadCategories() {
-    this.productService.getCategories().subscribe({
+    this.servicoProduto.obterCategorias().subscribe({
       next: (response) => {
         if (response.success) {
           this.categories = (response.data || []).slice(0, 6); // Mostrar apenas 6 categorias
@@ -124,7 +124,7 @@ export class HomeComponent implements OnInit {
   }
 
   loadFeaturedProducts() {
-    this.productService.getFeaturedProducts().subscribe({
+    this.servicoProduto.obterProdutosEmDestaque().subscribe({
       next: (response) => {
         if (response.success) {
           this.featuredProducts = (response.data || []).slice(0, 8); // Mostrar apenas 8 produtos
@@ -139,7 +139,7 @@ export class HomeComponent implements OnInit {
   }
 
   loadRegularProducts() {
-    this.productService.getProducts({ pageSize: 8 }).subscribe({
+    this.servicoProduto.obterProdutos({ pageSize: 8 }).subscribe({
       next: (response) => {
         if (response.success) {
           this.featuredProducts = response.data?.results || [];

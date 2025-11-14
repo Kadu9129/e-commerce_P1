@@ -1,0 +1,7 @@
+# Ignorar arquivos de banco de dados SQLite
+*.db
+*.db-shm
+*.db-wal
+
+# Manter a pasta no Git
+!.gitignore

@@ -2,8 +2,8 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { AuthService } from '@core/services/auth.service';
-import { UserLogin, AuthResponse } from '@models/user.model';
+import { ServicoAutenticacao } from '@core/services';
+import { LoginUsuario, RespostaAutenticacao } from '@models/user.model';
 import { ApiResponse } from '@models/api.model';
 
 @Component({
@@ -30,14 +30,14 @@ import { ApiResponse } from '@models/api.model';
           </div>
 
           <div class="form-group">
-            <label for="password">Senha:</label>
+            <label for="senha">Senha:</label>
             <input 
               type="password" 
-              id="password" 
-              formControlName="password"
-              [class.error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+              id="senha" 
+              formControlName="senha"
+              [class.error]="loginForm.get('senha')?.invalid && loginForm.get('senha')?.touched"
             >
-            <div class="error-message" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+            <div class="error-message" *ngIf="loginForm.get('senha')?.invalid && loginForm.get('senha')?.touched">
               Senha é obrigatória
             </div>
           </div>
@@ -70,12 +70,12 @@ export class LoginComponent {
 
   constructor(
     private fb: FormBuilder,
-    private authService: AuthService,
+    private servicoAutenticacao: ServicoAutenticacao,
     private router: Router
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required]]
+      senha: ['', [Validators.required]]
     });
   }
 
@@ -84,9 +84,9 @@ export class LoginComponent {
       this.isLoading = true;
       this.errorMessage = '';
 
-      const credentials: UserLogin = this.loginForm.value as UserLogin;
-      this.authService.login(credentials).subscribe({
-        next: (response: ApiResponse<AuthResponse>) => {
+      const credentials: LoginUsuario = this.loginForm.value as LoginUsuario;
+      this.servicoAutenticacao.login(credentials).subscribe({
+        next: (response: ApiResponse<RespostaAutenticacao>) => {
           if (response.success) {
             this.router.navigate(['/']);
           } else {

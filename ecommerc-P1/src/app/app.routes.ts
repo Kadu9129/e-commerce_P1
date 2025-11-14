@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
   {
@@ -26,6 +27,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/cart/cart.component').then(m => m.CartComponent)
   },
   {
+    path: 'checkout',
+    loadComponent: () => import('./features/checkout/checkout.component').then(m => m.CheckoutComponent)
+  },
+  {
     path: 'profile',
     loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent)
   },
@@ -36,6 +41,33 @@ export const routes: Routes = [
   {
     path: 'categories',
     loadComponent: () => import('./features/categories/categories.component').then(m => m.CategoriesComponent)
+  },
+  // Rotas de Admin - Protegidas com adminGuard
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./features/admin/admin-dashboard.component').then(m => m.AdminDashboardComponent)
+      },
+      {
+        path: 'produtos',
+        loadComponent: () => import('./features/admin/admin-produtos.component').then(m => m.AdminProdutosComponent)
+      },
+      {
+        path: 'categorias',
+        loadComponent: () => import('./features/admin/admin-categorias.component').then(m => m.AdminCategoriasComponent)
+      },
+      {
+        path: 'usuarios',
+        loadComponent: () => import('./features/admin/admin-usuarios.component').then(m => m.AdminUsuariosComponent)
+      },
+      {
+        path: 'pedidos',
+        loadComponent: () => import('./features/admin/admin-pedidos.component').then(m => m.AdminPedidosComponent)
+      }
+    ]
   },
   {
     path: '**',
