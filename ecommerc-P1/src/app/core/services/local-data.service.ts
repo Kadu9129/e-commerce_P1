@@ -62,6 +62,9 @@ export class LocalDataService {
     return this.http.get<DadosUsuarios>(`${this.baseUrl}/users.json`).pipe(
       map(data => {
         this.usersCache$.next(data);
+        // Salvar usuários no localStorage
+        localStorage.setItem('usuarios', JSON.stringify(data.users));
+        console.log('Usuários salvos no localStorage:', data.users.length);
         return data;
       }),
       catchError(error => {

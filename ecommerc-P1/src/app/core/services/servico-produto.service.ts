@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, BehaviorSubject } from 'rxjs';
-import { map, catchError, tap } from 'rxjs/operators';
-import { Produto, Categoria } from '../../models/product.model';
-import { ApiResponse, PaginatedResponse, RespostaApi, RespostaPaginada } from '../../models/api.model';
+import { Observable, throwError, BehaviorSubject } from 'rxjs';
+import { catchError, map, tap } from 'rxjs/operators';
+import { Produto, Categoria } from '../../models/produto.model';
+import { ApiResponse, PaginatedResponse, RespostaApi, RespostaPaginada } from '../../models/resposta-api.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({

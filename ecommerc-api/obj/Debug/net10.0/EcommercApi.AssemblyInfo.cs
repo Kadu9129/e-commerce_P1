@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EcommercApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+15658c03eeb224601bda358660745d875010c549")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e6b3acae031f4fca6211f4795add0e87fa99c5ce")]
 [assembly: System.Reflection.AssemblyProductAttribute("EcommercApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EcommercApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

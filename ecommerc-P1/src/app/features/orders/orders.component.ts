@@ -2,13 +2,14 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ServicoPedido, Pedido } from '@core/services';
+import { CustomerLayoutComponent } from '../../shared/components/customer-layout.component';
 
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, CustomerLayoutComponent],
   template: `
-    <div class="orders-container">
+    <app-customer-layout>
       <div class="container">
         <h1>Meus Pedidos</h1>
 
@@ -25,22 +26,22 @@ import { ServicoPedido, Pedido } from '@core/services';
             <div class="order-header">
               <div class="order-info">
                 <h3>Pedido #{{ pedido.id }}</h3>
-                <p class="order-date">{{ formatDate(pedido.dataPedido) }}</p>
+                <p class="order-date">{{ formatDate(pedido.criadoEm) }}</p>
               </div>
               <div class="order-status" [class]="'status-' + pedido.status.toLowerCase()">
-                {{ pedido.status }}
+                {{ getStatusText(pedido.status) }}
               </div>
             </div>
 
             <div class="order-items">
               <div class="order-item" *ngFor="let item of pedido.itens">
                 <img 
-                  [src]="item.produtoImagem || 'assets/images/placeholder.png'" 
-                  [alt]="item.produtoNome"
+                  [src]="item.imagemProduto || 'assets/images/placeholder.png'" 
+                  [alt]="item.nomeProduto"
                   class="item-image"
                 >
                 <div class="item-details">
-                  <h4>{{ item.produtoNome }}</h4>
+                  <h4>{{ item.nomeProduto }}</h4>
                   <p>Quantidade: {{ item.quantidade }}</p>
                   <p class="item-price">R$ {{ item.precoTotal | number:'1.2-2' }}</p>
                 </div>
@@ -68,7 +69,7 @@ import { ServicoPedido, Pedido } from '@core/services';
           <a routerLink="/products" class="btn-primary">Ver Produtos</a>
         </div>
       </div>
-    </div>
+    </app-customer-layout>
   `,
   styles: [`
     .orders-container {
@@ -330,5 +331,17 @@ export class OrdersComponent implements OnInit {
       hour: '2-digit',
       minute: '2-digit'
     });
+  }
+
+  getStatusText(status: string): string {
+    const statusMap: { [key: string]: string } = {
+      'pending': 'Pendente',
+      'confirmed': 'Confirmado',
+      'processing': 'Processando',
+      'shipped': 'Enviado',
+      'delivered': 'Entregue',
+      'cancelled': 'Cancelado'
+    };
+    return statusMap[status.toLowerCase()] || status;
   }
 }

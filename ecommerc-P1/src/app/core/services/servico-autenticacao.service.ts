@@ -2,8 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { map, catchError, tap } from 'rxjs/operators';
-import { Usuario, LoginUsuario, RegistroUsuario, RespostaAutenticacao } from '../../models/user.model';
-import { ApiResponse, RespostaApi } from '../../models/api.model';
+import { Usuario, LoginUsuario, RegistroUsuario, RespostaAutenticacao } from '../../models/usuario.model';
+import { ApiResponse, RespostaApi } from '../../models/resposta-api.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({

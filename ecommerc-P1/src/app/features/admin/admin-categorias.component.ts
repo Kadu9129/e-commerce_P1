@@ -4,87 +4,89 @@ import { FormsModule } from '@angular/forms';
 import { ServicoProduto } from '../../core/services/servico-produto.service';
 import { ServicoAdmin } from '../../core/services/servico-admin.service';
 import { Categoria } from '../../models/produto.model';
+import { AdminLayoutComponent } from './admin-layout.component';
 
 @Component({
   selector: 'app-admin-categorias',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AdminLayoutComponent],
   template: `
-    <div class="admin-categorias">
-      <div class="header">
-        <h1>Gerenciar Categorias</h1>
-        <button class="btn-primary" (click)="mostrarFormulario()">
-          ➕ Nova Categoria
-        </button>
-      </div>
+    <app-admin-layout>
+      <div class="admin-categorias">
+        <div class="header">
+          <h1>Gerenciar Categorias</h1>
+          <button class="btn-primary" (click)="mostrarFormulario()">
+            ➕ Nova Categoria
+          </button>
+        </div>
 
-      <!-- Formulário de Categoria -->
-      <div class="form-container" *ngIf="exibirFormulario">
-        <h2>{{ categoriaEditando ? 'Editar Categoria' : 'Nova Categoria' }}</h2>
-        <form (ngSubmit)="salvarCategoria()">
-          <div class="form-row">
-            <div class="form-group">
-              <label>Nome *</label>
-              <input type="text" [(ngModel)]="categoriaForm.nome" name="nome" required>
+        <!-- Formulário de Categoria -->
+        <div class="form-container" *ngIf="exibirFormulario">
+          <h2>{{ categoriaEditando ? 'Editar Categoria' : 'Nova Categoria' }}</h2>
+          <form (ngSubmit)="salvarCategoria()">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Nome *</label>
+                <input type="text" [(ngModel)]="categoriaForm.nome" name="nome" required>
+              </div>
+              <div class="form-group">
+                <label>Slug *</label>
+                <input type="text" [(ngModel)]="categoriaForm.slug" name="slug" required>
+              </div>
             </div>
+
             <div class="form-group">
-              <label>Slug *</label>
-              <input type="text" [(ngModel)]="categoriaForm.slug" name="slug" required>
+              <label>Descrição</label>
+              <textarea [(ngModel)]="categoriaForm.descricao" name="descricao" rows="3"></textarea>
             </div>
-          </div>
 
-          <div class="form-group">
-            <label>Descrição</label>
-            <textarea [(ngModel)]="categoriaForm.descricao" name="descricao" rows="3"></textarea>
-          </div>
+            <div class="form-group">
+              <label>Imagem (URL)</label>
+              <input type="text" [(ngModel)]="categoriaForm.imagem" name="imagem">
+            </div>
 
-          <div class="form-group">
-            <label>Imagem (URL)</label>
-            <input type="text" [(ngModel)]="categoriaForm.imagem" name="imagem">
-          </div>
+            <div class="checkbox-group">
+              <label>
+                <input type="checkbox" [(ngModel)]="categoriaForm.ativo" name="ativo">
+                Categoria Ativa
+              </label>
+            </div>
 
-          <div class="checkbox-group">
-            <label>
-              <input type="checkbox" [(ngModel)]="categoriaForm.ativo" name="ativo">
-              Categoria Ativa
-            </label>
-          </div>
+            <div class="form-actions">
+              <button type="button" class="btn-secondary" (click)="cancelarEdicao()">Cancelar</button>
+              <button type="submit" class="btn-primary">Salvar</button>
+            </div>
+          </form>
+        </div>
 
-          <div class="form-actions">
-            <button type="button" class="btn-secondary" (click)="cancelarEdicao()">Cancelar</button>
-            <button type="submit" class="btn-primary">Salvar</button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Grid de Categorias -->
-      <div class="categorias-grid">
-        <div class="categoria-card" *ngFor="let categoria of categorias">
-          <div class="categoria-image">
-            <img [src]="categoria.imagem || 'assets/images/placeholder.jpg'" 
-                 [alt]="categoria.nome">
-          </div>
-          <div class="categoria-info">
-            <h3>{{ categoria.nome }}</h3>
-            <p>{{ categoria.descricao || 'Sem descrição' }}</p>
-            <span class="categoria-slug">{{ categoria.slug }}</span>
-            <span [class]="categoria.ativo ? 'badge-success' : 'badge-danger'">
-              {{ categoria.ativo ? 'Ativa' : 'Inativa' }}
-            </span>
-          </div>
-          <div class="categoria-actions">
-            <button class="btn-edit" (click)="editarCategoria(categoria)">✏️ Editar</button>
-            <button class="btn-toggle" (click)="toggleStatus(categoria)">
-              {{ categoria.ativo ? '🔒 Desativar' : '✅ Ativar' }}
-            </button>
+        <!-- Grid de Categorias -->
+        <div class="categorias-grid">
+          <div class="categoria-card" *ngFor="let categoria of categorias">
+            <div class="categoria-image">
+              <img [src]="categoria.imagem || 'assets/images/placeholder.jpg'" 
+                   [alt]="categoria.nome">
+            </div>
+            <div class="categoria-info">
+              <h3>{{ categoria.nome }}</h3>
+              <p>{{ categoria.descricao || 'Sem descrição' }}</p>
+              <span class="categoria-slug">{{ categoria.slug }}</span>
+              <span [class]="categoria.ativo ? 'badge-success' : 'badge-danger'">
+                {{ categoria.ativo ? 'Ativa' : 'Inativa' }}
+              </span>
+            </div>
+            <div class="categoria-actions">
+              <button class="btn-edit" (click)="editarCategoria(categoria)">✏️ Editar</button>
+              <button class="btn-toggle" (click)="toggleStatus(categoria)">
+                {{ categoria.ativo ? '🔒 Desativar' : '✅ Ativar' }}
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </app-admin-layout>
   `,
   styles: [`
     .admin-categorias {
-      padding: 2rem;
       max-width: 1400px;
       margin: 0 auto;
     }
@@ -98,7 +100,8 @@ import { Categoria } from '../../models/produto.model';
 
     .header h1 {
       font-size: 2rem;
-      color: #333;
+      color: #2c3e50;
+      margin: 0;
     }
 
     .form-container {
@@ -106,12 +109,12 @@ import { Categoria } from '../../models/produto.model';
       border-radius: 12px;
       padding: 2rem;
       margin-bottom: 2rem;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
 
     .form-container h2 {
-      margin-bottom: 1.5rem;
-      color: #333;
+      margin: 0 0 1.5rem 0;
+      color: #2c3e50;
     }
 
     .form-row {
@@ -136,14 +139,15 @@ import { Categoria } from '../../models/produto.model';
     .form-group textarea {
       padding: 0.75rem;
       border: 1px solid #ddd;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 1rem;
+      transition: border-color 0.3s;
     }
 
     .form-group input:focus,
     .form-group textarea:focus {
       outline: none;
-      border-color: #007bff;
+      border-color: #667eea;
     }
 
     .checkbox-group {
@@ -174,13 +178,13 @@ import { Categoria } from '../../models/produto.model';
       background: white;
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-      transition: transform 0.2s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: all 0.3s;
     }
 
     .categoria-card:hover {
       transform: translateY(-5px);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
     }
 
     .categoria-image {
@@ -202,7 +206,7 @@ import { Categoria } from '../../models/produto.model';
     .categoria-info h3 {
       margin: 0 0 0.5rem 0;
       font-size: 1.5rem;
-      color: #333;
+      color: #2c3e50;
     }
 
     .categoria-info p {
@@ -227,6 +231,7 @@ import { Categoria } from '../../models/produto.model';
       padding: 0.25rem 0.75rem;
       border-radius: 12px;
       font-size: 0.85rem;
+      font-weight: 500;
     }
 
     .badge-danger {
@@ -235,6 +240,7 @@ import { Categoria } from '../../models/produto.model';
       padding: 0.25rem 0.75rem;
       border-radius: 12px;
       font-size: 0.85rem;
+      font-weight: 500;
     }
 
     .categoria-actions {
@@ -246,18 +252,20 @@ import { Categoria } from '../../models/produto.model';
     }
 
     .btn-primary {
-      background: #007bff;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: white;
       padding: 0.75rem 1.5rem;
       border: none;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
       font-size: 1rem;
-      transition: background 0.2s;
+      font-weight: 500;
+      transition: all 0.3s;
     }
 
     .btn-primary:hover {
-      background: #0056b3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
     }
 
     .btn-secondary {
@@ -265,9 +273,11 @@ import { Categoria } from '../../models/produto.model';
       color: white;
       padding: 0.75rem 1.5rem;
       border: none;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
       font-size: 1rem;
+      font-weight: 500;
+      transition: all 0.3s;
     }
 
     .btn-secondary:hover {
@@ -283,6 +293,11 @@ import { Categoria } from '../../models/produto.model';
       cursor: pointer;
       font-size: 0.9rem;
       flex: 1;
+      transition: all 0.3s;
+    }
+
+    .btn-edit:hover {
+      background: #e0a800;
     }
 
     .btn-toggle {
@@ -294,6 +309,11 @@ import { Categoria } from '../../models/produto.model';
       cursor: pointer;
       font-size: 0.9rem;
       flex: 1;
+      transition: all 0.3s;
+    }
+
+    .btn-toggle:hover {
+      background: #138496;
     }
 
     @media (max-width: 768px) {
@@ -308,7 +328,7 @@ export class AdminCategoriasComponent implements OnInit {
   exibirFormulario = false;
   categoriaEditando: Categoria | null = null;
 
-  categoriaForm: Partial<Categoria> = {
+  categoriaForm: any = {
     nome: '',
     slug: '',
     descricao: '',
@@ -326,10 +346,23 @@ export class AdminCategoriasComponent implements OnInit {
   }
 
   carregarCategorias(): void {
-    this.servicoProduto.obterCategorias().subscribe(response => {
-      if (response.success && response.data) {
-        this.categorias = response.data;
-      }
+    // Carregar categorias do localStorage (criadas pelo admin)
+    this.servicoAdmin.listarCategoriasAdmin().subscribe(responseAdmin => {
+      const categoriasAdmin = responseAdmin.success && responseAdmin.data ? responseAdmin.data : [];
+      
+      // Também carregar categorias normais para exibir
+      this.servicoProduto.obterCategorias().subscribe(response => {
+        const categoriasNormais = response.success && response.data ? response.data : [];
+        
+        // Combinar ambos, dando prioridade aos do admin
+        const idsAdmin = categoriasAdmin.map(c => c.id);
+        const categoriasUnicas = categoriasNormais.filter(c => !idsAdmin.includes(c.id));
+        
+        this.categorias = [...categoriasAdmin, ...categoriasUnicas];
+      }, () => {
+        // Se falhar ao carregar categorias normais, usar apenas as do admin
+        this.categorias = categoriasAdmin;
+      });
     });
   }
 
@@ -346,12 +379,20 @@ export class AdminCategoriasComponent implements OnInit {
   }
 
   salvarCategoria(): void {
+    const nome = this.categoriaForm.nome?.trim();
+    const slug = this.categoriaForm.slug?.trim();
+
+    if (!nome || !slug) {
+      alert('Por favor, preencha os campos obrigatórios: Nome e Slug');
+      return;
+    }
+
     const categoriaData = {
-      nome: this.categoriaForm.nome || '',
-      slug: this.categoriaForm.slug || '',
-      descricao: this.categoriaForm.descricao,
-      imagem: this.categoriaForm.imagem,
-      ativo: this.categoriaForm.ativo || false
+      nome: nome,
+      slug: slug,
+      descricao: this.categoriaForm.descricao?.trim() || '',
+      imagem: this.categoriaForm.imagem?.trim() || '',
+      ativo: Boolean(this.categoriaForm.ativo)
     };
 
     if (this.categoriaEditando) {
@@ -365,7 +406,7 @@ export class AdminCategoriasComponent implements OnInit {
         },
         error: (error) => {
           console.error('Erro ao atualizar categoria:', error);
-          alert('Erro ao atualizar categoria.');
+          alert('Erro ao atualizar categoria. Verifique o console.');
         }
       });
     } else {
@@ -379,7 +420,7 @@ export class AdminCategoriasComponent implements OnInit {
         },
         error: (error) => {
           console.error('Erro ao criar categoria:', error);
-          alert('Erro ao criar categoria.');
+          alert('Erro ao criar categoria. Verifique o console.');
         }
       });
     }

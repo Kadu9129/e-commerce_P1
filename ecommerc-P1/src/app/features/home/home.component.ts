@@ -2,14 +2,15 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ServicoProduto } from '@core/services';
-import { Produto, Categoria } from '@models/product.model';
+import { Produto, Categoria } from '@models/produto.model';
+import { CustomerLayoutComponent } from '../../shared/components/customer-layout.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, CustomerLayoutComponent],
   template: `
-    <div class="home-container">
+    <app-customer-layout>
       <!-- Banner Principal -->
       <section class="hero-banner">
         <div class="hero-content">
@@ -95,7 +96,7 @@ import { Produto, Categoria } from '@models/product.model';
           </div>
         </div>
       </section>
-    </div>
+    </app-customer-layout>
   `,
   styleUrls: ['./home.component.css']
 })

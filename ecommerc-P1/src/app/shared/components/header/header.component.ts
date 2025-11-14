@@ -3,8 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { ServicoAutenticacao, ServicoCarrinho } from '@core/services';
-import { Usuario } from '@models/user.model';
-import { ItemCarrinho } from '@models/product.model';
+import { Usuario } from '@models/usuario.model';
+import { ItemCarrinho } from '@models/produto.model';
 
 @Component({
   selector: 'app-header',

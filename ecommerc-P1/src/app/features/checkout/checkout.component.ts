@@ -3,14 +3,15 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ServicoCarrinho, ServicoPedido } from '@core/services';
-import { ItemCarrinho } from '@models/product.model';
+import { ItemCarrinho } from '@models/produto.model';
+import { CustomerLayoutComponent } from '../../shared/components/customer-layout.component';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, CustomerLayoutComponent],
   template: `
-    <div class="checkout-container">
+    <app-customer-layout>
       <div class="container">
         <h1>Finalizar Compra</h1>
 
@@ -21,9 +22,9 @@ import { ItemCarrinho } from '@models/product.model';
             
             <div class="cart-items">
               <div class="cart-item" *ngFor="let item of cartItems">
-                <img [src]="item.produto.imagemPrincipal" [alt]="item.produto.nome">
+                <img [src]="item.imagemProduto" [alt]="item.nomeProduto">
                 <div class="item-info">
-                  <h3>{{ item.produto.nome }}</h3>
+                  <h3>{{ item.nomeProduto }}</h3>
                   <p>Quantidade: {{ item.quantidade }}</p>
                   <p class="price">R$ {{ item.precoTotal | number:'1.2-2' }}</p>
                 </div>
@@ -135,7 +136,7 @@ import { ItemCarrinho } from '@models/product.model';
           </div>
         </ng-template>
       </div>
-    </div>
+    </app-customer-layout>
   `,
   styles: [`
     .checkout-container {

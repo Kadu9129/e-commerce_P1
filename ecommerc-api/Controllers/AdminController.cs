@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using EcommercApi.Services;
 using EcommercApi.DTOs;
+using EcommercApi.Models;
 
 namespace EcommercApi.Controllers
 {
@@ -43,16 +44,20 @@ namespace EcommercApi.Controllers
 
             var estatisticas = new
             {
-                totalProdutos = produtos.Count(),
-                produtosAtivos = produtos.Count(p => p.Ativo),
-                produtosInativos = produtos.Count(p => !p.Ativo),
-                produtosEmDestaque = produtos.Count(p => p.Destaque),
-                totalCategorias = categorias.Count(),
-                totalUsuarios = usuarios.Count(),
-                usuariosAtivos = usuarios.Count(u => u.Ativo)
+                TotalProdutos = produtos.Count(),
+                ProdutosAtivos = produtos.Count(p => p.Ativo),
+                ProdutosInativos = produtos.Count(p => !p.Ativo),
+                ProdutosEmDestaque = produtos.Count(p => p.Destaque),
+                TotalCategorias = categorias.Count(),
+                TotalUsuarios = usuarios.Count(),
+                UsuariosAtivos = usuarios.Count(u => u.Ativo)
             };
 
-            return Ok(new { sucesso = true, dados = estatisticas });
+            return Ok(new RespostaApi<object> 
+            { 
+                Sucesso = true, 
+                Dados = estatisticas 
+            });
         }
 
         // ===================

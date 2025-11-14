@@ -6,7 +6,7 @@ export interface Usuario {
   telefone?: string;
   endereco?: string;
   ativo: boolean;
-  papel: 'user' | 'admin';
+  papel: 'user' | 'admin' | 'usuario';
   criadoEm: string;
   atualizadoEm: string;
 }

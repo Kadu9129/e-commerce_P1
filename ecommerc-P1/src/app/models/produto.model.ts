@@ -34,18 +34,21 @@ export interface Categoria {
 
 export interface ItemCarrinho {
   id: number;
-  produto: Produto;
+  produtoId: number;
+  nomeProduto: string;
+  imagemProduto: string;
   quantidade: number;
+  preco: number;
   precoTotal: number;
+  // Para compatibilidade com o template
+  produto?: Produto;
 }
 
 export interface Carrinho {
   id: number;
-  usuario: number;
+  usuarioId: number;
   itens: ItemCarrinho[];
   valorTotal: number;
-  criadoEm: string;
-  atualizadoEm: string;
 }
 
 export interface ItemPedido {

@@ -3,106 +3,125 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ServicoAdmin } from '../../core/services/servico-admin.service';
 import { Usuario } from '../../models/usuario.model';
+import { AdminLayoutComponent } from './admin-layout.component';
 
 @Component({
   selector: 'app-admin-usuarios',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AdminLayoutComponent],
   template: `
-    <div class="admin-usuarios">
-      <div class="header">
-        <h1>Gerenciar Usuários</h1>
-      </div>
-
-      <!-- Filtros -->
-      <div class="filters">
-        <input type="text" [(ngModel)]="filtro.busca" (ngModelChange)="filtrarUsuarios()" 
-               placeholder="🔍 Buscar usuários...">
-        <select [(ngModel)]="filtro.papel" (ngModelChange)="filtrarUsuarios()">
-          <option value="todos">Todos os Papéis</option>
-          <option value="admin">Administradores</option>
-          <option value="user">Usuários</option>
-        </select>
-        <select [(ngModel)]="filtro.status" (ngModelChange)="filtrarUsuarios()">
-          <option value="todos">Todos os Status</option>
-          <option value="ativo">Ativos</option>
-          <option value="inativo">Inativos</option>
-        </select>
-      </div>
-
-      <!-- Tabela de Usuários -->
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Nome</th>
-              <th>Email</th>
-              <th>Telefone</th>
-              <th>Papel</th>
-              <th>Status</th>
-              <th>Data Cadastro</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let usuario of usuariosFiltrados">
-              <td>{{ usuario.id }}</td>
-              <td>{{ usuario.nome }}</td>
-              <td>{{ usuario.email }}</td>
-              <td>{{ usuario.telefone || '-' }}</td>
-              <td>
-                <span [class]="usuario.papel === 'admin' ? 'badge-admin' : 'badge-user'">
-                  {{ usuario.papel === 'admin' ? '👑 Admin' : '👤 Usuário' }}
-                </span>
-              </td>
-              <td>
-                <span [class]="usuario.ativo ? 'badge-success' : 'badge-danger'">
-                  {{ usuario.ativo ? 'Ativo' : 'Inativo' }}
-                </span>
-              </td>
-              <td>{{ usuario.criadoEm | date:'dd/MM/yyyy' }}</td>
-              <td class="actions">
-                <button class="btn-toggle" (click)="toggleStatus(usuario)">
-                  {{ usuario.ativo ? '🔒 Desativar' : '✅ Ativar' }}
-                </button>
-                <button class="btn-role" (click)="toggleRole(usuario)">
-                  {{ usuario.papel === 'admin' ? '👤 Tornar User' : '👑 Tornar Admin' }}
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Estatísticas -->
-      <div class="stats-footer">
-        <div class="stat-item">
-          <strong>Total de Usuários:</strong> {{ usuarios.length }}
+    <app-admin-layout>
+      <div class="admin-usuarios">
+        <div class="header">
+          <h1>Gerenciar Usuários</h1>
+          <button class="btn-refresh" (click)="carregarUsuarios()">🔄 Recarregar</button>
         </div>
-        <div class="stat-item">
-          <strong>Ativos:</strong> {{ contarAtivos() }}
+
+        <!-- Filtros -->
+        <div class="filters">
+          <input type="text" [(ngModel)]="filtro.busca" (ngModelChange)="filtrarUsuarios()" 
+                 placeholder="🔍 Buscar usuários...">
+          <select [(ngModel)]="filtro.papel" (ngModelChange)="filtrarUsuarios()">
+            <option value="todos">Todos os Papéis</option>
+            <option value="admin">Administradores</option>
+            <option value="usuario">Clientes</option>
+            <option value="user">Clientes (Legacy)</option>
+          </select>
+          <select [(ngModel)]="filtro.ativo" (ngModelChange)="filtrarUsuarios()">
+            <option value="todos">Todos os Status</option>
+            <option value="true">Ativos</option>
+            <option value="false">Inativos</option>
+          </select>
         </div>
-        <div class="stat-item">
-          <strong>Administradores:</strong> {{ contarAdmins() }}
+
+        <!-- Tabela de Usuários -->
+        <div class="table-container">
+          <table *ngIf="usuariosFiltrados.length > 0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Email</th>
+                <th>Papel</th>
+                <th>Status</th>
+                <th>Cadastro</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let usuario of usuariosFiltrados">
+                <td>{{ usuario.id }}</td>
+                <td>{{ usuario.nome }}</td>
+                <td>{{ usuario.email }}</td>
+                <td>
+                  <span [class]="usuario.papel === 'admin' ? 'badge-admin' : 'badge-user'">
+                    {{ usuario.papel === 'admin' ? 'Administrador' : 'Cliente' }}
+                  </span>
+                </td>
+                <td>
+                  <span [class]="usuario.ativo ? 'badge-ativo' : 'badge-inativo'">
+                    {{ usuario.ativo ? 'Ativo' : 'Inativo' }}
+                  </span>
+                </td>
+                <td>{{ usuario.criadoEm | date:'dd/MM/yyyy HH:mm' }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div *ngIf="usuariosFiltrados.length === 0" class="empty-state">
+            <p>📭 Nenhum usuário encontrado</p>
+          </div>
+        </div>
+
+        <!-- Estatísticas -->
+        <div class="stats-container">
+          <div class="stat-item">
+            <strong>{{ usuarios.length }}</strong>
+            <p>Total de Usuários</p>
+          </div>
+          <div class="stat-item">
+            <strong>{{ contarAtivos() }}</strong>
+            <p>Ativos</p>
+          </div>
+          <div class="stat-item">
+            <strong>{{ contarAdmins() }}</strong>
+            <p>Administradores</p>
+          </div>
         </div>
       </div>
-    </div>
+    </app-admin-layout>
   `,
   styles: [`
     .admin-usuarios {
-      padding: 2rem;
       max-width: 1400px;
       margin: 0 auto;
     }
 
+    .header h1 {
+      font-size: 2rem;
+      color: #2c3e50;
+      margin: 0 0 2rem 0;
+    }
+
     .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       margin-bottom: 2rem;
     }
 
-    .header h1 {
-      font-size: 2rem;
-      color: #333;
+    .btn-refresh {
+      padding: 0.75rem 1.5rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-refresh:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
     }
 
     .filters {
@@ -116,15 +135,22 @@ import { Usuario } from '../../models/usuario.model';
     .filters select {
       padding: 0.75rem;
       border: 1px solid #ddd;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+
+    .filters input:focus,
+    .filters select:focus {
+      outline: none;
+      border-color: #667eea;
     }
 
     .table-container {
       background: white;
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
       margin-bottom: 2rem;
     }
 
@@ -150,82 +176,80 @@ import { Usuario } from '../../models/usuario.model';
       border-bottom: 1px solid #dee2e6;
     }
 
-    .badge-success {
+    .badge-admin {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .badge-user {
+      background: #6c757d;
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .badge-ativo {
       background: #28a745;
       color: white;
       padding: 0.25rem 0.75rem;
       border-radius: 12px;
       font-size: 0.85rem;
+      font-weight: 500;
     }
 
-    .badge-danger {
+    .badge-inativo {
       background: #dc3545;
       color: white;
       padding: 0.25rem 0.75rem;
       border-radius: 12px;
       font-size: 0.85rem;
+      font-weight: 500;
     }
 
-    .badge-admin {
-      background: #6f42c1;
-      color: white;
-      padding: 0.25rem 0.75rem;
-      border-radius: 12px;
-      font-size: 0.85rem;
-    }
-
-    .badge-user {
-      background: #17a2b8;
-      color: white;
-      padding: 0.25rem 0.75rem;
-      border-radius: 12px;
-      font-size: 0.85rem;
-    }
-
-    .actions {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .btn-toggle {
-      background: #ffc107;
-      color: #333;
-      border: none;
-      padding: 0.5rem 0.75rem;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      white-space: nowrap;
-    }
-
-    .btn-role {
-      background: #6f42c1;
-      color: white;
-      border: none;
-      padding: 0.5rem 0.75rem;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      white-space: nowrap;
-    }
-
-    .stats-footer {
+    .stats-container {
       background: white;
-      border-radius: 12px;
       padding: 1.5rem;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
       display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
       gap: 2rem;
-      justify-content: center;
     }
 
     .stat-item {
-      font-size: 1.1rem;
+      text-align: center;
     }
 
     .stat-item strong {
-      color: #007bff;
+      display: block;
+      font-size: 2.5rem;
+      color: #667eea;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-item p {
+      margin: 0;
+      color: #7f8c8d;
+      font-size: 0.95rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #7f8c8d;
+    }
+
+    .empty-state p {
+      font-size: 1.2rem;
+      margin: 0;
     }
 
     @media (max-width: 768px) {
@@ -237,9 +261,8 @@ import { Usuario } from '../../models/usuario.model';
         overflow-x: auto;
       }
 
-      .stats-footer {
+      .stats-container {
         flex-direction: column;
-        gap: 1rem;
       }
     }
   `]
@@ -251,19 +274,34 @@ export class AdminUsuariosComponent implements OnInit {
   filtro = {
     busca: '',
     papel: 'todos',
-    status: 'todos'
+    ativo: 'todos'
   };
 
-  constructor(private servicoAdmin: ServicoAdmin) {}
+  constructor(
+    private servicoAdmin: ServicoAdmin
+  ) {}
 
   ngOnInit(): void {
     this.carregarUsuarios();
   }
 
   carregarUsuarios(): void {
-    this.servicoAdmin.listarUsuarios().subscribe(response => {
-      if (response.success && response.data) {
-        this.usuarios = response.data;
+    console.log('🔄 Carregando usuários da API...');
+    this.servicoAdmin.listarUsuarios().subscribe({
+      next: (response) => {
+        console.log('✅ Resposta da API:', response);
+        if (response.success && response.data) {
+          this.usuarios = response.data;
+          this.filtrarUsuarios();
+          console.log('✅ Usuários carregados:', this.usuarios.length);
+          console.log('📊 Dados:', this.usuarios);
+        } else {
+          console.warn('⚠️ Resposta sem dados:', response);
+        }
+      },
+      error: (erro) => {
+        console.error('❌ Erro ao carregar usuários:', erro);
+        this.usuarios = [];
         this.filtrarUsuarios();
       }
     });
@@ -277,40 +315,11 @@ export class AdminUsuariosComponent implements OnInit {
       
       const matchPapel = this.filtro.papel === 'todos' || u.papel === this.filtro.papel;
       
-      const matchStatus = this.filtro.status === 'todos' ||
-        (this.filtro.status === 'ativo' && u.ativo) ||
-        (this.filtro.status === 'inativo' && !u.ativo);
+      const matchAtivo = this.filtro.ativo === 'todos' || 
+        (this.filtro.ativo === 'true' && u.ativo) ||
+        (this.filtro.ativo === 'false' && !u.ativo);
 
-      return matchBusca && matchPapel && matchStatus;
-    });
-  }
-
-  toggleStatus(usuario: Usuario): void {
-    this.servicoAdmin.alterarStatusUsuario(usuario.id, !usuario.ativo).subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.carregarUsuarios();
-        }
-      },
-      error: (error) => {
-        console.error('Erro ao alterar status:', error);
-        alert('Erro ao alterar status do usuário.');
-      }
-    });
-  }
-
-  toggleRole(usuario: Usuario): void {
-    const novoPapel = usuario.papel === 'admin' ? 'user' : 'admin';
-    this.servicoAdmin.alterarPapelUsuario(usuario.id, novoPapel).subscribe({
-      next: (response) => {
-        if (response.success) {
-          this.carregarUsuarios();
-        }
-      },
-      error: (error) => {
-        console.error('Erro ao alterar papel:', error);
-        alert('Erro ao alterar papel do usuário.');
-      }
+      return matchBusca && matchPapel && matchAtivo;
     });
   }
 
@@ -320,5 +329,9 @@ export class AdminUsuariosComponent implements OnInit {
 
   contarAdmins(): number {
     return this.usuarios.filter(u => u.papel === 'admin').length;
+  }
+
+  contarClientes(): number {
+    return this.usuarios.filter(u => u.papel === 'usuario' || u.papel === 'user').length;
   }
 }

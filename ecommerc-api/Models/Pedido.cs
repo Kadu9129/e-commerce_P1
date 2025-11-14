@@ -22,6 +22,9 @@ namespace EcommercApi.Models
         [Required]
         public string EnderecoEntrega { get; set; } = string.Empty;
 
+        [MaxLength(50)]
+        public string FormaPagamento { get; set; } = string.Empty;
+
         public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
 
         public DateTime AtualizadoEm { get; set; } = DateTime.UtcNow;

@@ -3,19 +3,21 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ServicoAutenticacao } from '@core/services';
-import { RegistroUsuario, RespostaAutenticacao } from '@models/user.model';
-import { ApiResponse } from '@models/api.model';
+import { RegistroUsuario, RespostaAutenticacao } from '@models/usuario.model';
+import { ApiResponse } from '@models/resposta-api.model';
+import { CustomerLayoutComponent } from '../../../shared/components/customer-layout.component';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, CustomerLayoutComponent],
   template: `
-    <div class="register-container">
-      <div class="register-card">
-        <h2>Criar Conta</h2>
-        
-        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+    <app-customer-layout>
+      <div class="register-container">
+        <div class="register-card">
+          <h2>Criar Conta</h2>
+          
+          <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
           <div class="form-group">
             <label for="nome">Nome Completo:</label>
             <input 
@@ -72,8 +74,9 @@ import { ApiResponse } from '@models/api.model';
         <div class="login-link">
           <p>Já tem conta? <a routerLink="/login">Entrar</a></p>
         </div>
+        </div>
       </div>
-    </div>
+    </app-customer-layout>
   `,
   styleUrls: ['./register.component.css']
 })

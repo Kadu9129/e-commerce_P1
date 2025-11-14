@@ -12,6 +12,7 @@ namespace EcommercApi.Services
         public string Status { get; set; } = string.Empty;
         public decimal ValorTotal { get; set; }
         public string EnderecoEntrega { get; set; } = string.Empty;
+        public string FormaPagamento { get; set; } = string.Empty;
         public List<ItemPedidoDto> Itens { get; set; } = new List<ItemPedidoDto>();
         public DateTime CriadoEm { get; set; }
     }
@@ -30,6 +31,7 @@ namespace EcommercApi.Services
     public class CriarPedidoDto
     {
         public string EnderecoEntrega { get; set; } = string.Empty;
+        public string FormaPagamento { get; set; } = string.Empty;
     }
 
     public interface IServicoPedido
@@ -152,9 +154,10 @@ namespace EcommercApi.Services
                 var pedido = new Pedido
                 {
                     UsuarioId = usuarioId,
-                    Status = "pending",
+                    Status = "confirmed", // Pedido automaticamente confirmado (simulação)
                     ValorTotal = carrinho.Itens.Sum(i => i.Preco * i.Quantidade),
                     EnderecoEntrega = criarPedidoDto.EnderecoEntrega,
+                    FormaPagamento = criarPedidoDto.FormaPagamento,
                     CriadoEm = DateTime.UtcNow,
                     AtualizadoEm = DateTime.UtcNow
                 };
@@ -288,6 +291,7 @@ namespace EcommercApi.Services
                 Status = pedido.Status,
                 ValorTotal = pedido.ValorTotal,
                 EnderecoEntrega = pedido.EnderecoEntrega,
+                FormaPagamento = pedido.FormaPagamento,
                 Itens = itens,
                 CriadoEm = pedido.CriadoEm
             };

@@ -55,8 +55,13 @@ builder.Services.AddScoped<IServicoCarrinho, ServicoCarrinho>();
 builder.Services.AddScoped<IServicoPedido, ServicoPedido>();
 builder.Services.AddScoped<IServicoUsuario, ServicoUsuario>();
 
-// Adicionar Controllers
-builder.Services.AddControllers();
+// Adicionar Controllers com configuração JSON para evitar ciclos de referência
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+        options.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
+    });
 
 var app = builder.Build();
 

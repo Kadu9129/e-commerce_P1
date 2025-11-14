@@ -2,14 +2,15 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ServicoCarrinho } from '@core/services';
-import { ItemCarrinho } from '@models/product.model';
+import { ItemCarrinho } from '@models/produto.model';
+import { CustomerLayoutComponent } from '../../shared/components/customer-layout.component';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, CustomerLayoutComponent],
   template: `
-    <div class="cart-container">
+    <app-customer-layout>
       <div class="container">
         <h1>Meu Carrinho</h1>
         
@@ -17,12 +18,12 @@ import { ItemCarrinho } from '@models/product.model';
           <div class="cart-items">
             <div class="cart-item" *ngFor="let item of cartItems">
               <div class="item-image">
-                <img [src]="item.produto.imagemPrincipal" [alt]="item.produto.nome">
+                <img [src]="item.imagemProduto" [alt]="item.nomeProduto">
               </div>
               
               <div class="item-details">
-                <h3>{{ item.produto.nome }}</h3>
-                <p class="item-price">R$ {{ item.produto.preco | number:'1.2-2' }}</p>
+                <h3>{{ item.nomeProduto }}</h3>
+                <p class="item-price">R$ {{ item.preco | number:'1.2-2' }}</p>
               </div>
               
               <div class="item-quantity">
@@ -71,7 +72,7 @@ import { ItemCarrinho } from '@models/product.model';
           </div>
         </ng-template>
       </div>
-    </div>
+    </app-customer-layout>
   `,
   styleUrls: ['./cart.component.css']
 })
@@ -88,12 +89,12 @@ export class CartComponent implements OnInit {
 
   updateQuantity(item: ItemCarrinho, newQuantity: number) {
     if (newQuantity > 0) {
-      this.servicoCarrinho.atualizarItemCarrinho(item.produto.id, newQuantity).subscribe();
+      this.servicoCarrinho.atualizarItemCarrinho(item.produtoId, newQuantity).subscribe();
     }
   }
 
   removeItem(item: ItemCarrinho) {
-    this.servicoCarrinho.removerDoCarrinho(item.produto.id).subscribe();
+    this.servicoCarrinho.removerDoCarrinho(item.produtoId).subscribe();
   }
 
   getCartTotal(): number {

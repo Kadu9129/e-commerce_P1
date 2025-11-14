@@ -92,6 +92,34 @@ namespace EcommercApi.Services
         {
             try
             {
+                // Verificar se já existe categoria com o mesmo nome
+                var categoriaExistenteNome = await _context.Categorias
+                    .FirstOrDefaultAsync(c => c.Nome.ToLower() == dto.Nome.ToLower());
+                
+                if (categoriaExistenteNome != null)
+                {
+                    return new RespostaApi<Categoria>
+                    {
+                        Sucesso = false,
+                        Mensagem = "Já existe uma categoria com este nome",
+                        Erros = new List<string> { "Nome duplicado" }
+                    };
+                }
+
+                // Verificar se já existe categoria com o mesmo slug
+                var categoriaExistenteSlug = await _context.Categorias
+                    .FirstOrDefaultAsync(c => c.Slug.ToLower() == dto.Slug.ToLower());
+                
+                if (categoriaExistenteSlug != null)
+                {
+                    return new RespostaApi<Categoria>
+                    {
+                        Sucesso = false,
+                        Mensagem = "Já existe uma categoria com este slug",
+                        Erros = new List<string> { "Slug duplicado" }
+                    };
+                }
+
                 var categoria = new Categoria
                 {
                     Nome = dto.Nome,
@@ -111,6 +139,15 @@ namespace EcommercApi.Services
                     Sucesso = true,
                     Mensagem = "Categoria criada com sucesso",
                     Dados = categoria
+                };
+            }
+            catch (DbUpdateException ex) when (ex.InnerException?.Message.Contains("UNIQUE constraint") == true)
+            {
+                return new RespostaApi<Categoria>
+                {
+                    Sucesso = false,
+                    Mensagem = "Já existe uma categoria com este nome ou slug",
+                    Erros = new List<string> { "Nome ou slug duplicado" }
                 };
             }
             catch (Exception ex)
@@ -139,6 +176,40 @@ namespace EcommercApi.Services
                     };
                 }
 
+                // Verificar se o novo nome já existe em outra categoria
+                if (dto.Nome != null)
+                {
+                    var categoriaExistenteNome = await _context.Categorias
+                        .FirstOrDefaultAsync(c => c.Nome.ToLower() == dto.Nome.ToLower() && c.Id != id);
+                    
+                    if (categoriaExistenteNome != null)
+                    {
+                        return new RespostaApi<Categoria>
+                        {
+                            Sucesso = false,
+                            Mensagem = "Já existe outra categoria com este nome",
+                            Erros = new List<string> { "Nome duplicado" }
+                        };
+                    }
+                }
+
+                // Verificar se o novo slug já existe em outra categoria
+                if (dto.Slug != null)
+                {
+                    var categoriaExistenteSlug = await _context.Categorias
+                        .FirstOrDefaultAsync(c => c.Slug.ToLower() == dto.Slug.ToLower() && c.Id != id);
+                    
+                    if (categoriaExistenteSlug != null)
+                    {
+                        return new RespostaApi<Categoria>
+                        {
+                            Sucesso = false,
+                            Mensagem = "Já existe outra categoria com este slug",
+                            Erros = new List<string> { "Slug duplicado" }
+                        };
+                    }
+                }
+
                 // Atualizar apenas campos fornecidos
                 if (dto.Nome != null) categoria.Nome = dto.Nome;
                 if (dto.Slug != null) categoria.Slug = dto.Slug;
@@ -155,6 +226,15 @@ namespace EcommercApi.Services
                     Sucesso = true,
                     Mensagem = "Categoria atualizada com sucesso",
                     Dados = categoria
+                };
+            }
+            catch (DbUpdateException ex) when (ex.InnerException?.Message.Contains("UNIQUE constraint") == true)
+            {
+                return new RespostaApi<Categoria>
+                {
+                    Sucesso = false,
+                    Mensagem = "Já existe outra categoria com este nome ou slug",
+                    Erros = new List<string> { "Nome ou slug duplicado" }
                 };
             }
             catch (Exception ex)

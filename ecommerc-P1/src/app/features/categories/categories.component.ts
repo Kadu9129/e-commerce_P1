@@ -1,17 +1,20 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { CustomerLayoutComponent } from '../../shared/components/customer-layout.component';
 
 @Component({
   selector: 'app-categories',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, CustomerLayoutComponent],
   template: `
-    <div class="categories-container">
+    <app-customer-layout>
+      <div class="categories-container">
       <div class="container">
         <h1>Categorias</h1>
         <p>Em desenvolvimento...</p>
       </div>
     </div>
+    </app-customer-layout>
   `,
   styles: [`
     .categories-container {

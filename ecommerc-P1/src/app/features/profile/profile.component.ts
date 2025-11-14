@@ -1,17 +1,20 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { CustomerLayoutComponent } from '../../shared/components/customer-layout.component';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, CustomerLayoutComponent],
   template: `
-    <div class="profile-container">
+    <app-customer-layout>
+      <div class="profile-container">
       <div class="container">
         <h1>Meu Perfil</h1>
         <p>Em desenvolvimento...</p>
       </div>
     </div>
+    </app-customer-layout>
   `,
   styles: [`
     .profile-container {

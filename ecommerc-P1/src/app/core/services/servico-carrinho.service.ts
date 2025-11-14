@@ -2,8 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { map, catchError, tap } from 'rxjs/operators';
-import { Carrinho, ItemCarrinho } from '../../models/product.model';
-import { ApiResponse, RespostaApi } from '../../models/api.model';
+import { Carrinho, ItemCarrinho } from '../../models/produto.model';
+import { ApiResponse, RespostaApi } from '../../models/resposta-api.model';
 import { ServicoAutenticacao } from './servico-autenticacao.service';
 import { environment } from '../../../environments/environment';
 

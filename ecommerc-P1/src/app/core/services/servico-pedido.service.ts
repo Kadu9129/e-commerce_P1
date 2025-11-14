@@ -9,22 +9,22 @@ import { RespostaApi } from '../../models/resposta-api.model';
 export interface ItemPedido {
   id: number;
   produtoId: number;
-  produtoNome: string;
-  produtoImagem?: string;
+  nomeProduto: string;
+  imagemProduto: string;
   quantidade: number;
-  precoUnitario: number;
+  preco: number;
   precoTotal: number;
 }
 
 export interface Pedido {
   id: number;
   usuarioId: number;
-  dataPedido: string;
-  status: 'Pendente' | 'Processando' | 'Enviado' | 'Entregue' | 'Cancelado';
+  status: string;
   valorTotal: number;
   enderecoEntrega: string;
   formaPagamento: string;
   itens: ItemPedido[];
+  criadoEm: string;
 }
 
 export interface CriarPedidoDto {

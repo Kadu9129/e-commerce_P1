@@ -5,152 +5,154 @@ import { RouterModule } from '@angular/router';
 import { ServicoProduto } from '../../core/services/servico-produto.service';
 import { ServicoAdmin } from '../../core/services/servico-admin.service';
 import { Produto, Categoria } from '../../models/produto.model';
+import { AdminLayoutComponent } from './admin-layout.component';
 
 @Component({
   selector: 'app-admin-produtos',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, AdminLayoutComponent],
   template: `
-    <div class="admin-produtos">
-      <div class="header">
-        <h1>Gerenciar Produtos</h1>
-        <button class="btn-primary" (click)="mostrarFormulario()">
-          ➕ Novo Produto
-        </button>
+    <app-admin-layout>
+      <div class="admin-produtos">
+        <div class="header">
+          <h1>Gerenciar Produtos</h1>
+          <button class="btn-primary" (click)="mostrarFormulario()">
+            ➕ Novo Produto
+          </button>
+        </div>
+
+        <!-- Formulário de Produto -->
+        <div class="form-container" *ngIf="exibirFormulario">
+          <h2>{{ produtoEditando ? 'Editar Produto' : 'Novo Produto' }}</h2>
+          <form (ngSubmit)="salvarProduto()">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Nome *</label>
+                <input type="text" [(ngModel)]="produtoForm.nome" name="nome" required>
+              </div>
+              <div class="form-group">
+                <label>Slug *</label>
+                <input type="text" [(ngModel)]="produtoForm.slug" name="slug" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Descrição *</label>
+              <textarea [(ngModel)]="produtoForm.descricao" name="descricao" rows="4" required></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Preço (R$) *</label>
+                <input type="number" [(ngModel)]="produtoForm.preco" name="preco" step="0.01" required>
+              </div>
+              <div class="form-group">
+                <label>Estoque *</label>
+                <input type="number" [(ngModel)]="produtoForm.estoque" name="estoque" required>
+              </div>
+              <div class="form-group">
+                <label>Categoria *</label>
+                <select [(ngModel)]="produtoForm.categoriaId" name="categoriaId" required>
+                  <option [value]="0">Selecione...</option>
+                  <option *ngFor="let cat of categorias" [value]="cat.id">{{ cat.nome }}</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Imagem Principal (URL)</label>
+                <input type="text" [(ngModel)]="produtoForm.imagemPrincipal" name="imagemPrincipal">
+              </div>
+            </div>
+
+            <div class="form-row checkbox-group">
+              <label>
+                <input type="checkbox" [(ngModel)]="produtoForm.ativo" name="ativo">
+                Produto Ativo
+              </label>
+              <label>
+                <input type="checkbox" [(ngModel)]="produtoForm.destaque" name="destaque">
+                Produto em Destaque
+              </label>
+              <label>
+                <input type="checkbox" [(ngModel)]="produtoForm.emPromocao" name="emPromocao">
+                Em Promoção
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-secondary" (click)="cancelarEdicao()">Cancelar</button>
+              <button type="submit" class="btn-primary">Salvar</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Filtros -->
+        <div class="filters">
+          <input type="text" [(ngModel)]="filtro.busca" (ngModelChange)="filtrarProdutos()" 
+                 placeholder="🔍 Buscar produtos...">
+          <select [(ngModel)]="filtro.categoria" (ngModelChange)="filtrarProdutos()">
+            <option [value]="null">Todas as Categorias</option>
+            <option *ngFor="let cat of categorias" [value]="cat.id">{{ cat.nome }}</option>
+          </select>
+          <select [(ngModel)]="filtro.status" (ngModelChange)="filtrarProdutos()">
+            <option value="todos">Todos os Status</option>
+            <option value="ativo">Ativos</option>
+            <option value="inativo">Inativos</option>
+          </select>
+        </div>
+
+        <!-- Tabela de Produtos -->
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Imagem</th>
+                <th>Nome</th>
+                <th>Categoria</th>
+                <th>Preço</th>
+                <th>Estoque</th>
+                <th>Status</th>
+                <th>Destaque</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let produto of produtosFiltrados">
+                <td>
+                  <img [src]="produto.imagemPrincipal || 'assets/images/placeholder.jpg'" 
+                       alt="{{ produto.nome }}" class="produto-img">
+                </td>
+                <td>{{ produto.nome }}</td>
+                <td>{{ obterNomeCategoria(produto.categoriaId) }}</td>
+                <td>{{ produto.preco | currency:'BRL' }}</td>
+                <td>
+                  <span [class.estoque-baixo]="produto.estoque < 10">
+                    {{ produto.estoque }}
+                  </span>
+                </td>
+                <td>
+                  <span [class]="produto.ativo ? 'badge-success' : 'badge-danger'">
+                    {{ produto.ativo ? 'Ativo' : 'Inativo' }}
+                  </span>
+                </td>
+                <td>
+                  <span *ngIf="produto.destaque" class="badge-info">⭐ Destaque</span>
+                </td>
+                <td class="actions">
+                  <button class="btn-edit" (click)="editarProduto(produto)">✏️</button>
+                  <button class="btn-delete" (click)="deletarProduto(produto.id)">🗑️</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-
-      <!-- Formulário de Produto -->
-      <div class="form-container" *ngIf="exibirFormulario">
-        <h2>{{ produtoEditando ? 'Editar Produto' : 'Novo Produto' }}</h2>
-        <form (ngSubmit)="salvarProduto()">
-          <div class="form-row">
-            <div class="form-group">
-              <label>Nome *</label>
-              <input type="text" [(ngModel)]="produtoForm.nome" name="nome" required>
-            </div>
-            <div class="form-group">
-              <label>Slug *</label>
-              <input type="text" [(ngModel)]="produtoForm.slug" name="slug" required>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>Descrição *</label>
-            <textarea [(ngModel)]="produtoForm.descricao" name="descricao" rows="4" required></textarea>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label>Preço (R$) *</label>
-              <input type="number" [(ngModel)]="produtoForm.preco" name="preco" step="0.01" required>
-            </div>
-            <div class="form-group">
-              <label>Estoque *</label>
-              <input type="number" [(ngModel)]="produtoForm.estoque" name="estoque" required>
-            </div>
-            <div class="form-group">
-              <label>Categoria *</label>
-              <select [(ngModel)]="produtoForm.categoriaId" name="categoriaId" required>
-                <option [value]="null">Selecione...</option>
-                <option *ngFor="let cat of categorias" [value]="cat.id">{{ cat.nome }}</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label>Imagem Principal (URL)</label>
-              <input type="text" [(ngModel)]="produtoForm.imagemPrincipal" name="imagemPrincipal">
-            </div>
-          </div>
-
-          <div class="form-row checkbox-group">
-            <label>
-              <input type="checkbox" [(ngModel)]="produtoForm.ativo" name="ativo">
-              Produto Ativo
-            </label>
-            <label>
-              <input type="checkbox" [(ngModel)]="produtoForm.destaque" name="destaque">
-              Produto em Destaque
-            </label>
-            <label>
-              <input type="checkbox" [(ngModel)]="produtoForm.emPromocao" name="emPromocao">
-              Em Promoção
-            </label>
-          </div>
-
-          <div class="form-actions">
-            <button type="button" class="btn-secondary" (click)="cancelarEdicao()">Cancelar</button>
-            <button type="submit" class="btn-primary">Salvar</button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Filtros -->
-      <div class="filters">
-        <input type="text" [(ngModel)]="filtro.busca" (ngModelChange)="filtrarProdutos()" 
-               placeholder="🔍 Buscar produtos...">
-        <select [(ngModel)]="filtro.categoria" (ngModelChange)="filtrarProdutos()">
-          <option [value]="null">Todas as Categorias</option>
-          <option *ngFor="let cat of categorias" [value]="cat.id">{{ cat.nome }}</option>
-        </select>
-        <select [(ngModel)]="filtro.status" (ngModelChange)="filtrarProdutos()">
-          <option value="todos">Todos os Status</option>
-          <option value="ativo">Ativos</option>
-          <option value="inativo">Inativos</option>
-        </select>
-      </div>
-
-      <!-- Tabela de Produtos -->
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>Imagem</th>
-              <th>Nome</th>
-              <th>Categoria</th>
-              <th>Preço</th>
-              <th>Estoque</th>
-              <th>Status</th>
-              <th>Destaque</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let produto of produtosFiltrados">
-              <td>
-                <img [src]="produto.imagemPrincipal || 'assets/images/placeholder.jpg'" 
-                     alt="{{ produto.nome }}" class="produto-img">
-              </td>
-              <td>{{ produto.nome }}</td>
-              <td>{{ obterNomeCategoria(produto.categoriaId) }}</td>
-              <td>{{ produto.preco | currency:'BRL' }}</td>
-              <td>
-                <span [class.estoque-baixo]="produto.estoque < 10">
-                  {{ produto.estoque }}
-                </span>
-              </td>
-              <td>
-                <span [class]="produto.ativo ? 'badge-success' : 'badge-danger'">
-                  {{ produto.ativo ? 'Ativo' : 'Inativo' }}
-                </span>
-              </td>
-              <td>
-                <span *ngIf="produto.destaque" class="badge-info">⭐ Destaque</span>
-              </td>
-              <td class="actions">
-                <button class="btn-edit" (click)="editarProduto(produto)">✏️</button>
-                <button class="btn-delete" (click)="deletarProduto(produto.id)">🗑️</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    </app-admin-layout>
   `,
   styles: [`
     .admin-produtos {
-      padding: 2rem;
       max-width: 1400px;
       margin: 0 auto;
     }
@@ -164,7 +166,8 @@ import { Produto, Categoria } from '../../models/produto.model';
 
     .header h1 {
       font-size: 2rem;
-      color: #333;
+      color: #2c3e50;
+      margin: 0;
     }
 
     .form-container {
@@ -172,12 +175,12 @@ import { Produto, Categoria } from '../../models/produto.model';
       border-radius: 12px;
       padding: 2rem;
       margin-bottom: 2rem;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
 
     .form-container h2 {
-      margin-bottom: 1.5rem;
-      color: #333;
+      margin: 0 0 1.5rem 0;
+      color: #2c3e50;
     }
 
     .form-row {
@@ -203,15 +206,16 @@ import { Produto, Categoria } from '../../models/produto.model';
     .form-group textarea {
       padding: 0.75rem;
       border: 1px solid #ddd;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 1rem;
+      transition: border-color 0.3s;
     }
 
     .form-group input:focus,
     .form-group select:focus,
     .form-group textarea:focus {
       outline: none;
-      border-color: #007bff;
+      border-color: #667eea;
     }
 
     .checkbox-group {
@@ -246,7 +250,7 @@ import { Produto, Categoria } from '../../models/produto.model';
     .filters select {
       padding: 0.75rem;
       border: 1px solid #ddd;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 1rem;
     }
 
@@ -254,7 +258,7 @@ import { Produto, Categoria } from '../../models/produto.model';
       background: white;
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
 
     table {
@@ -283,7 +287,7 @@ import { Produto, Categoria } from '../../models/produto.model';
       width: 60px;
       height: 60px;
       object-fit: cover;
-      border-radius: 6px;
+      border-radius: 8px;
     }
 
     .estoque-baixo {
@@ -297,6 +301,7 @@ import { Produto, Categoria } from '../../models/produto.model';
       padding: 0.25rem 0.75rem;
       border-radius: 12px;
       font-size: 0.85rem;
+      font-weight: 500;
     }
 
     .badge-danger {
@@ -305,6 +310,7 @@ import { Produto, Categoria } from '../../models/produto.model';
       padding: 0.25rem 0.75rem;
       border-radius: 12px;
       font-size: 0.85rem;
+      font-weight: 500;
     }
 
     .badge-info {
@@ -313,6 +319,7 @@ import { Produto, Categoria } from '../../models/produto.model';
       padding: 0.25rem 0.75rem;
       border-radius: 12px;
       font-size: 0.85rem;
+      font-weight: 500;
     }
 
     .actions {
@@ -321,18 +328,20 @@ import { Produto, Categoria } from '../../models/produto.model';
     }
 
     .btn-primary {
-      background: #007bff;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: white;
       padding: 0.75rem 1.5rem;
       border: none;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
       font-size: 1rem;
-      transition: background 0.2s;
+      font-weight: 500;
+      transition: all 0.3s;
     }
 
     .btn-primary:hover {
-      background: #0056b3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
     }
 
     .btn-secondary {
@@ -340,9 +349,11 @@ import { Produto, Categoria } from '../../models/produto.model';
       color: white;
       padding: 0.75rem 1.5rem;
       border: none;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
       font-size: 1rem;
+      font-weight: 500;
+      transition: all 0.3s;
     }
 
     .btn-secondary:hover {
@@ -356,6 +367,11 @@ import { Produto, Categoria } from '../../models/produto.model';
       border-radius: 6px;
       cursor: pointer;
       font-size: 1rem;
+      transition: all 0.3s;
+    }
+
+    .btn-edit:hover {
+      background: #e0a800;
     }
 
     .btn-delete {
@@ -365,6 +381,11 @@ import { Produto, Categoria } from '../../models/produto.model';
       border-radius: 6px;
       cursor: pointer;
       font-size: 1rem;
+      transition: all 0.3s;
+    }
+
+    .btn-delete:hover {
+      background: #c82333;
     }
 
     @media (max-width: 768px) {
@@ -385,13 +406,13 @@ export class AdminProdutosComponent implements OnInit {
   exibirFormulario = false;
   produtoEditando: Produto | null = null;
 
-  produtoForm: Partial<Produto> = {
+  produtoForm: any = {
     nome: '',
     slug: '',
     descricao: '',
     preco: 0,
     estoque: 0,
-    categoriaId: undefined,
+    categoriaId: 0,
     imagemPrincipal: '',
     ativo: true,
     destaque: false,
@@ -415,19 +436,44 @@ export class AdminProdutosComponent implements OnInit {
   }
 
   carregarProdutos(): void {
-    this.servicoProduto.obterProdutos().subscribe(response => {
-      if (response.success && response.data) {
-        this.produtos = response.data.results || [];
+    // Carregar produtos do localStorage (criados pelo admin)
+    this.servicoAdmin.listarProdutosAdmin().subscribe(responseAdmin => {
+      const produtosAdmin = responseAdmin.success && responseAdmin.data ? responseAdmin.data : [];
+      
+      // Também carregar produtos normais para exibir
+      this.servicoProduto.obterProdutos().subscribe(response => {
+        const produtosNormais = response.success && response.data ? (response.data.results || []) : [];
+        
+        // Combinar ambos, dando prioridade aos do admin
+        const idsAdmin = produtosAdmin.map(p => p.id);
+        const produtosUnicos = produtosNormais.filter(p => !idsAdmin.includes(p.id));
+        
+        this.produtos = [...produtosAdmin, ...produtosUnicos];
         this.filtrarProdutos();
-      }
+      }, () => {
+        // Se falhar ao carregar produtos normais, usar apenas os do admin
+        this.produtos = produtosAdmin;
+        this.filtrarProdutos();
+      });
     });
   }
 
   carregarCategorias(): void {
-    this.servicoProduto.obterCategorias().subscribe(response => {
-      if (response.success && response.data) {
-        this.categorias = response.data;
-      }
+    // Carregar categorias do admin e normais
+    this.servicoAdmin.listarCategoriasAdmin().subscribe(responseAdmin => {
+      const categoriasAdmin = responseAdmin.success && responseAdmin.data ? responseAdmin.data : [];
+      
+      this.servicoProduto.obterCategorias().subscribe(response => {
+        const categoriasNormais = response.success && response.data ? response.data : [];
+        
+        // Combinar ambos
+        const idsAdmin = categoriasAdmin.map(c => c.id);
+        const categoriasUnicas = categoriasNormais.filter(c => !idsAdmin.includes(c.id));
+        
+        this.categorias = [...categoriasAdmin, ...categoriasUnicas];
+      }, () => {
+        this.categorias = categoriasAdmin;
+      });
     });
   }
 
@@ -460,22 +506,31 @@ export class AdminProdutosComponent implements OnInit {
   }
 
   salvarProduto(): void {
+    if (!this.produtoForm.nome || !this.produtoForm.slug || !this.produtoForm.descricao) {
+      alert('Por favor, preencha todos os campos obrigatórios (Nome, Slug, Descrição)');
+      return;
+    }
+
+    if (!this.produtoForm.categoriaId || this.produtoForm.categoriaId === 0) {
+      alert('Por favor, selecione uma categoria');
+      return;
+    }
+
     const produtoData = {
-      nome: this.produtoForm.nome || '',
-      slug: this.produtoForm.slug || '',
-      descricao: this.produtoForm.descricao || '',
-      preco: this.produtoForm.preco || 0,
-      estoque: this.produtoForm.estoque || 0,
-      categoriaId: this.produtoForm.categoriaId || 0,
-      imagemPrincipal: this.produtoForm.imagemPrincipal,
-      imagens: this.produtoForm.imagens ? [this.produtoForm.imagemPrincipal || ''] : undefined,
-      ativo: this.produtoForm.ativo || false,
-      destaque: this.produtoForm.destaque || false,
-      emPromocao: this.produtoForm.emPromocao || false
+      nome: this.produtoForm.nome.trim(),
+      slug: this.produtoForm.slug.trim(),
+      descricao: this.produtoForm.descricao.trim(),
+      preco: Number(this.produtoForm.preco) || 0,
+      estoque: Number(this.produtoForm.estoque) || 0,
+      categoriaId: Number(this.produtoForm.categoriaId),
+      imagemPrincipal: this.produtoForm.imagemPrincipal?.trim() || undefined,
+      imagens: this.produtoForm.imagemPrincipal ? [this.produtoForm.imagemPrincipal.trim()] : undefined,
+      ativo: Boolean(this.produtoForm.ativo),
+      destaque: Boolean(this.produtoForm.destaque),
+      emPromocao: Boolean(this.produtoForm.emPromocao)
     };
 
     if (this.produtoEditando) {
-      // Atualizar produto existente
       this.servicoAdmin.atualizarProduto(this.produtoEditando.id, produtoData).subscribe({
         next: (response) => {
           if (response.success) {
@@ -490,7 +545,6 @@ export class AdminProdutosComponent implements OnInit {
         }
       });
     } else {
-      // Criar novo produto
       this.servicoAdmin.criarProduto(produtoData).subscribe({
         next: (response) => {
           if (response.success) {
@@ -537,7 +591,7 @@ export class AdminProdutosComponent implements OnInit {
       descricao: '',
       preco: 0,
       estoque: 0,
-      categoriaId: undefined,
+      categoriaId: 0,
       imagemPrincipal: '',
       ativo: true,
       destaque: false,

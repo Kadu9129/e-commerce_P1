@@ -3,14 +3,15 @@ import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ServicoProduto, ServicoCarrinho } from '@core/services';
-import { Produto, Categoria } from '@models/product.model';
+import { Produto, Categoria } from '@models/produto.model';
+import { CustomerLayoutComponent } from '../../../shared/components/customer-layout.component';
 
 @Component({
   selector: 'app-product-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, CustomerLayoutComponent],
   template: `
-    <div class="product-list-container">
+    <app-customer-layout>
       <div class="container">
         <!-- Filtros -->
         <div class="filters">
@@ -22,7 +23,7 @@ import { Produto, Categoria } from '@models/product.model';
               <select [(ngModel)]="selectedCategory" (change)="onFilterChange()">
                 <option value="">Todas as categorias</option>
                 <option *ngFor="let category of categories" [value]="category.id">
-                  {{ category.name }}
+                  {{ category.nome }}
                 </option>
               </select>
             </div>
@@ -75,7 +76,7 @@ import { Produto, Categoria } from '@models/product.model';
           <div class="products-grid" *ngIf="!isLoading">
             <div class="product-card" *ngFor="let product of products">
               <div class="product-image">
-                <img [src]="product.mainImage" [alt]="product.name" />
+                <img [src]="product.imagemPrincipal" [alt]="product.nome" />
                 <div class="product-overlay">
                   <button 
                     class="quick-view-btn"
@@ -87,19 +88,19 @@ import { Produto, Categoria } from '@models/product.model';
               </div>
               
               <div class="product-info">
-                <h3 class="product-name">{{ product.name }}</h3>
-                <p class="product-description">{{ product.description | slice:0:100 }}...</p>
+                <h3 class="product-name">{{ product.nome }}</h3>
+                <p class="product-description">{{ product.descricao | slice:0:100 }}...</p>
                 <div class="product-price">
-                  R$ {{ product.price | number:'1.2-2' }}
+                  R$ {{ product.preco | number:'1.2-2' }}
                 </div>
                 
                 <div class="product-actions">
                   <button 
                     class="add-to-cart-btn"
                     (click)="addToCart(product)"
-                    [disabled]="product.stock === 0"
+                    [disabled]="product.estoque === 0"
                   >
-                    {{ product.stock === 0 ? 'Esgotado' : 'Adicionar ao Carrinho' }}
+                    {{ product.estoque === 0 ? 'Esgotado' : 'Adicionar ao Carrinho' }}
                   </button>
                 </div>
               </div>
@@ -134,7 +135,7 @@ import { Produto, Categoria } from '@models/product.model';
           </div>
         </div>
       </div>
-    </div>
+    </app-customer-layout>
   `,
   styleUrls: ['./product-list.component.css']
 })
